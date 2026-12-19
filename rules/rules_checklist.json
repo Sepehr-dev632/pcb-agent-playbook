@@ -1,0 +1,2029 @@
+{
+ "count": 104,
+ "rules": [
+  {
+   "id": "W01",
+   "group": "Width & current",
+   "rule": "Outer-layer conductor width vs current (IPC-2221B, 1 oz)",
+   "threshold": "Ratio actual/required(ΔT10): good ≥ 1.0, bad < 0.65 (= ΔT20 width). 1 oz external ΔT10/ΔT20 [mm]: 1 A 0.30/0.20, 1.5 A 0.53/0.35, 2 A 0.78/0.51, 3 A 1.37/0.90, 4 A 2.03/1.33, 5 A 2.77/1.82.",
+   "check": "",
+   "automatable": "yes",
+   "priority": "must",
+   "sources": [
+    {
+     "name": "pcb-toolkit current.rs - IPC-2221A §6.2 Fig. 6-4 constants (k=0.048/0.024, b=0.44, c=0.725)",
+     "url": "https://docs.rs/crate/pcb-toolkit/latest/source/src/current.rs"
+    },
+    {
+     "name": "smps.us PCB calculator - IPC-2152 Fig. 5-2 curve fit and IPC-2221 formula (k=0.048 external)",
+     "url": "https://smps.us/pcb-calculator.html"
+    }
+   ]
+  },
+  {
+   "id": "W02",
+   "group": "Width & current",
+   "rule": "IPC-2152 cross-check for continuous ≥ 3 A nets",
+   "threshold": "Solve IPC-2152 universal-chart fit for ΔT at the bottleneck cross-section: good ≤ 20 °C, bad > 30 °C. IPC-2152 universal width, 1 oz=35 µm, ΔT10/ΔT20 [mm]: 1 A 0.29/0.16, 1.5 A 0.60/0.33, 2 A 1.01/0.55, 3 A 2.10/1.13, 4 A 3.54/1.87, 5 A 5.30/2.78. IPC-2221 ΔT20 widths = IPC-2152 ΔT≈26 °C (3 A), 30 °C (4 A), 33 °C (5 A). Fit: A[mil²]=(117.555·ΔT^-0.913+1.15)·I^(0.84·ΔT^-0.108+1.159) (reproduces smps.us 513 sq mil @10 A/20 °C). Real ΔT lower: bottom GND plane (A.4.6) and 1 oz vs 3 oz chart basis.",
+   "check": "For each bottleneck of nets with I ≥ 3 A (from W01), A = w·35 µm in mil²; bisection on the fit to get ΔT; flag ΔT > 30 °C, warn > 20 °C.",
+   "automatable": "yes",
+   "priority": "should",
+   "sources": [
+    {
+     "name": "IPC-2152 (Aug 2009) table of contents - §5 charts (Fig. 5-1 all environments, 5-2 still air), A.3.3 parallel conductors, A.3.4 vias, A.4.6 copper planes, A.5.3 Swiss-cheese effect",
+     "url": "https://www.electronics.org/TOC/IPC-2152.pdf"
+    },
+    {
+     "name": "smps.us PCB calculator - IPC-2152 Fig. 5-2 curve fit and IPC-2221 formula (k=0.048 external)",
+     "url": "https://smps.us/pcb-calculator.html"
+    },
+    {
+     "name": "M. Jouppi, 'The New IPC-2152', PCD&F, July 2009 (internal ≈ external temperature rise)",
+     "url": "https://pcdandf.com/pcdesign/index.php/2009-archive-articles/5305-the-new-ipc-2152"
+    },
+    {
+     "name": "Altium - IPC-2221 vs 2152 (Jouppi interview: 5 A/10 °C/1 oz internal: 390 / 225 / 86 sq mil for 2221 / 2152 / 2152+plane)",
+     "url": "https://resources.altium.com/p/ipc-2221-vs-2152-truth-about-pcb-trace-current-ratings"
+    },
+    {
+     "name": "Sierra Circuits IPC-2152 current-carrying-capacity calculator (example: 3 A, 1 oz external, ΔT 20 °C, plane 0.005 in → 35 mil)",
+     "url": "https://www.protoexpress.com/resources/current-carrying-capacity-calculator/"
+    }
+   ]
+  },
+  {
+   "id": "W03",
+   "group": "Width & current",
+   "rule": "Bottleneck on the real current path and current density",
+   "threshold": "good ≤ 46.5 A/mm² (Harris design target, ΔT≈20 °C), bad > 80 A/mm² (≈ IPC-2221 ΔT20 width at 5 A: 5/(1.82·0.035)=78). Short necks (length ≤ 2× width, estimate/unverified) may sit between because neighbouring pour conducts heat away.",
+   "check": "",
+   "automatable": "yes",
+   "priority": "must",
+   "sources": [
+    {
+     "name": "M. Harris, 'Copper Current Density for Simulations' (Altium): 46.5 A/mm² design target, 112 A/mm² absolute",
+     "url": "https://resources.altium.com/p/copper-current-density-simulations-quick-and-dirty-way"
+    },
+    {
+     "name": "IPC-2152 (Aug 2009) table of contents - §5 charts (Fig. 5-1 all environments, 5-2 still air), A.3.3 parallel conductors, A.3.4 vias, A.4.6 copper planes, A.5.3 Swiss-cheese effect",
+     "url": "https://www.electronics.org/TOC/IPC-2152.pdf"
+    }
+   ]
+  },
+  {
+   "id": "W04",
+   "group": "Width & current",
+   "rule": "Pad entry and current crowding",
+   "threshold": "Shared boundary (pad ∩ same-net copper on entry side) / pad width: good ≥ 1.0, bad < 0.5 (estimate). A 4-spoke relief adds ~1-3 mΩ per pad (5 A → 5-15 mV, 25-75 mW) per JLC.",
+   "check": "",
+   "automatable": "yes",
+   "priority": "must",
+   "sources": [
+    {
+     "name": "JLCPCB blog - Thermal relief pad design (spokes 0.2-0.5 mm, >3 A direct connect, 1-3 mΩ per relief, IPC-7093 via arrays 0.25-0.33 mm @ 1.0-1.2 mm)",
+     "url": "https://jlcpcb.com/blog/thermal-relief-pad-design"
+    },
+    {
+     "name": "TI SLVA959B §3.1 Table 3-1 Via Current Capacity (IPC-2152, ΔT 10 °C, 1 oz): 6/8/10/12/16 mil → 0.2/0.55/0.81/0.84/1.1 A",
+     "url": "https://www.ti.com/document-viewer/lit/html/SLVA959B/GUID-F81CF4B0-A8D1-4CFC-A514-446480F98089"
+    }
+   ]
+  },
+  {
+   "id": "W05",
+   "group": "Width & current",
+   "rule": "Swiss-cheese effect: via fields and holes perforating power pours",
+   "threshold": "Effective width across worst cross-section / W01 ΔT10 width: good ≥ 1.0, bad < 0.65 (IPC-2152 A.5.3 'odd shaped geometries and Swiss-cheese effect').",
+   "check": "",
+   "automatable": "yes",
+   "priority": "should",
+   "sources": [
+    {
+     "name": "IPC-2152 (Aug 2009) table of contents - §5 charts (Fig. 5-1 all environments, 5-2 still air), A.3.3 parallel conductors, A.3.4 vias, A.4.6 copper planes, A.5.3 Swiss-cheese effect",
+     "url": "https://www.electronics.org/TOC/IPC-2152.pdf"
+    }
+   ]
+  },
+  {
+   "id": "W06",
+   "group": "Width & current",
+   "rule": "Paralleling top and bottom copper only with stitching at both ends",
+   "threshold": "Min over both ends of Σ I_via / (layer current share): good ≥ 1.0, bad < 0.6; a layer stitched at one end only is not counted as parallel.",
+   "check": "",
+   "automatable": "partial",
+   "priority": "should",
+   "sources": [
+    {
+     "name": "IPC-2152 (Aug 2009) table of contents - §5 charts (Fig. 5-1 all environments, 5-2 still air), A.3.3 parallel conductors, A.3.4 vias, A.4.6 copper planes, A.5.3 Swiss-cheese effect",
+     "url": "https://www.electronics.org/TOC/IPC-2152.pdf"
+    },
+    {
+     "name": "TI SLVA959B §3.1 Table 3-1 Via Current Capacity (IPC-2152, ΔT 10 °C, 1 oz): 6/8/10/12/16 mil → 0.2/0.55/0.81/0.84/1.1 A",
+     "url": "https://www.ti.com/document-viewer/lit/html/SLVA959B/GUID-F81CF4B0-A8D1-4CFC-A514-446480F98089"
+    }
+   ]
+  },
+  {
+   "id": "W07",
+   "group": "Width & current",
+   "rule": "Manufacturing margin: track-width tolerance and copper thickness",
+   "threshold": "Power tracks < 1 mm: drawn / required: good ≥ 1.2, bad < 1.0. JLC track tolerance ±20 % (verified). Foil −10 % (IPC-4562) unverified.",
+   "check": "Needs branch-current map (B2): for power-net tracks with w < 1.0 mm, ratio = w / w_req(I_branch, ΔT10).",
+   "automatable": "partial",
+   "priority": "nice",
+   "sources": [
+    {
+     "name": "JLCPCB Rigid PCB Capabilities (track/space, via, annular ring, hole clearances, edge, soldermask bridge, ±20 % track tolerance)",
+     "url": "https://jlcpcb.com/capabilities/pcb-capabilities"
+    }
+   ]
+  },
+  {
+   "id": "V01",
+   "group": "Vias",
+   "rule": "Current capacity per via",
+   "threshold": "good ≤ 1.0 × TI value, bad > 1.8 × (≈ equal-area IPC-2221 ΔT20 limit). Barrel area with 20 µm plating (IPC-6012 Class 2 ≈ 0.8 mil): drill 0.2 → 0.0113 mm² (= 0.32 mm wide 1 oz trace), 0.3 → 0.0176 mm² (= 0.50 mm), 0.4 → 0.0239 mm² (= 0.68 mm).",
+   "check": "Lookup per-via current by drill (0.2:0.55, 0.25:0.81, 0.3:0.84, 0.4:1.1 A; interpolate); used by V02/W06.",
+   "automatable": "yes",
+   "priority": "must",
+   "sources": [
+    {
+     "name": "TI SLVA959B §3.1 Table 3-1 Via Current Capacity (IPC-2152, ΔT 10 °C, 1 oz): 6/8/10/12/16 mil → 0.2/0.55/0.81/0.84/1.1 A",
+     "url": "https://www.ti.com/document-viewer/lit/html/SLVA959B/GUID-F81CF4B0-A8D1-4CFC-A514-446480F98089"
+    },
+    {
+     "name": "D. Brooks & J. Adam, 'Vias Are Cooler Than We Think', Signal Integrity Journal 2019 (equal-area via 2-5 % cooler than trace; IPC-2152: via ≥ conductor area)",
+     "url": "https://www.signalintegrityjournal.com/articles/1459-vias-are-cooler-than-we-think"
+    },
+    {
+     "name": "Altium - Meeting IPC-6012 Class 3 annular ring (Class 2: <90° breakout ext., 90° int.; Class 3: 2 mil ext / 1 mil int; plating 0.8 mil Class 2, 1 mil Class 3)",
+     "url": "https://resources.altium.com/p/meeting-standards-ipc-6012-class-3-annular-ring"
+    }
+   ]
+  },
+  {
+   "id": "V02",
+   "group": "Vias",
+   "rule": "Via count at layer transitions of high-current nets",
+   "threshold": "Capacity ratio: good ≥ 1.0, bad < 0.6. With 0.3 mm vias: 3.3 A → ≥ 4, 4 A → ≥ 5, 5 A → ≥ 6 (+1 spare).",
+   "check": "",
+   "automatable": "yes",
+   "priority": "must",
+   "sources": [
+    {
+     "name": "TI SLVA959B §3.1 Table 3-1 Via Current Capacity (IPC-2152, ΔT 10 °C, 1 oz): 6/8/10/12/16 mil → 0.2/0.55/0.81/0.84/1.1 A",
+     "url": "https://www.ti.com/document-viewer/lit/html/SLVA959B/GUID-F81CF4B0-A8D1-4CFC-A514-446480F98089"
+    },
+    {
+     "name": "IPC-2152 (Aug 2009) table of contents - §5 charts (Fig. 5-1 all environments, 5-2 still air), A.3.3 parallel conductors, A.3.4 vias, A.4.6 copper planes, A.5.3 Swiss-cheese effect",
+     "url": "https://www.electronics.org/TOC/IPC-2152.pdf"
+    }
+   ]
+  },
+  {
+   "id": "V03",
+   "group": "Vias",
+   "rule": "Thermal via arrays under exposed pads",
+   "threshold": "Pitch: good ≤ 1.2 mm, bad > 1.5 mm; drill 0.2-0.33 mm; solid connection. TI pattern ≈ 1 % barrel copper of land area.",
+   "check": "Exposed pads = pads > 2 mm² inside an IC footprint; list vias inside each; report count, drill, mean nearest-neighbour pitch and whether the pad joins the pour without relief.",
+   "automatable": "yes",
+   "priority": "must",
+   "sources": [
+    {
+     "name": "TI SLMA002H PowerPAD Thermally Enhanced Package §2.4 Thermal Vias (drill ≤ 0.33 mm, 5-9 vias small die, component-side cap = via + 0.1 mm)",
+     "url": "https://www.ti.com/lit/pdf/slma002"
+    },
+    {
+     "name": "JLCPCB blog - Thermal relief pad design (spokes 0.2-0.5 mm, >3 A direct connect, 1-3 mΩ per relief, IPC-7093 via arrays 0.25-0.33 mm @ 1.0-1.2 mm)",
+     "url": "https://jlcpcb.com/blog/thermal-relief-pad-design"
+    }
+   ]
+  },
+  {
+   "id": "V04",
+   "group": "Vias",
+   "rule": "Solder wicking in thermal-pad vias",
+   "threshold": "Drill of vias inside exposed / SMD pads: good ≤ 0.3 mm, bad > 0.4 mm (TI: ≤ 0.33 mm works with 1 oz barrel plating).",
+   "check": "For vias geometrically inside pads: report drill; flag > 0.3 mm (warn) and > 0.4 mm (fail).",
+   "automatable": "yes",
+   "priority": "should",
+   "sources": [
+    {
+     "name": "TI SLMA002H PowerPAD Thermally Enhanced Package §2.4 Thermal Vias (drill ≤ 0.33 mm, 5-9 vias small die, component-side cap = via + 0.1 mm)",
+     "url": "https://www.ti.com/lit/pdf/slma002"
+    },
+    {
+     "name": "JLCPCB Help - PCB Via Covering (tented / plugged / epoxy- or copper-filled & capped, hole ≤ 0.5 mm)",
+     "url": "https://jlcpcb.com/help/article/pcb-via-covering"
+    },
+    {
+     "name": "Altium - IPC-4761 via types I-VII (one-side protection → chemical entrapment; Type VII for via-in-pad)",
+     "url": "https://resources.altium.com/p/IPC-vias"
+    }
+   ]
+  },
+  {
+   "id": "V05",
+   "group": "Vias",
+   "rule": "Via annular ring (IPC-6012 class vs fab tolerance)",
+   "threshold": "good ≥ 0.10 mm, bad < 0.05 mm (JLC absolute: dia ≥ drill + 0.10, preferred + 0.15; hole position ±0.075). Sierra Class 2 via pad = drill + 7 mil (ring 0.089). Local 5-mil fab: 0.127 mm.",
+   "check": "",
+   "automatable": "yes",
+   "priority": "must",
+   "sources": [
+    {
+     "name": "JLCPCB Rigid PCB Capabilities (track/space, via, annular ring, hole clearances, edge, soldermask bridge, ±20 % track tolerance)",
+     "url": "https://jlcpcb.com/capabilities/pcb-capabilities"
+    },
+    {
+     "name": "Altium - Meeting IPC-6012 Class 3 annular ring (Class 2: <90° breakout ext., 90° int.; Class 3: 2 mil ext / 1 mil int; plating 0.8 mil Class 2, 1 mil Class 3)",
+     "url": "https://resources.altium.com/p/meeting-standards-ipc-6012-class-3-annular-ring"
+    },
+    {
+     "name": "Sierra Circuits - DFM issues to check (Class 2 via = drill + 7 mil, outer copper-to-edge 10 mil, V-score 15 mil, mask web 4 mil, slivers ~4 mil, pour-to-trace ≥ 7 mil)",
+     "url": "https://www.protoexpress.com/blog/dfm-issues-pcb-manufacturing/"
+    }
+   ]
+  },
+  {
+   "id": "V06",
+   "group": "Vias",
+   "rule": "JLCPCB surcharge-free via sizes and size standardization",
+   "threshold": "Count vias with drill < 0.2 mm, or drill ≤ 0.25 mm and dia < 0.45 mm: good 0, bad ≥ 1.",
+   "check": "Count vias with drill < 0.2 or (drill ≤ 0.25 and dia < 0.45); list size histogram (already in A3 detail).",
+   "automatable": "yes",
+   "priority": "should",
+   "sources": [
+    {
+     "name": "JLCPCB Rigid PCB Capabilities (track/space, via, annular ring, hole clearances, edge, soldermask bridge, ±20 % track tolerance)",
+     "url": "https://jlcpcb.com/capabilities/pcb-capabilities"
+    }
+   ]
+  },
+  {
+   "id": "V07",
+   "group": "Vias",
+   "rule": "Via protection type per IPC-4761",
+   "threshold": "Tented via drill: good ≤ 0.4 mm, bad > 0.5 mm; no one-side-only protection (I-a/II-a/III-a/IV-a) with bare holes.",
+   "check": "Max drill of tented vias; flag vias with a mask opening on one side only.",
+   "automatable": "yes",
+   "priority": "should",
+   "sources": [
+    {
+     "name": "Altium - IPC-4761 via types I-VII (one-side protection → chemical entrapment; Type VII for via-in-pad)",
+     "url": "https://resources.altium.com/p/IPC-vias"
+    },
+    {
+     "name": "JLCPCB Help - PCB Via Covering (tented / plugged / epoxy- or copper-filled & capped, hole ≤ 0.5 mm)",
+     "url": "https://jlcpcb.com/help/article/pcb-via-covering"
+    }
+   ]
+  },
+  {
+   "id": "V08",
+   "group": "Vias",
+   "rule": "Via-to-SMD-pad distance",
+   "threshold": "good ≥ 0.25 mm, bad < 0.15 mm (= 0.10 mm green mask web + 0.05 mm expansion, JLC). Exposed thermal pads that intentionally host vias are excluded.",
+   "check": "For each via: min distance from via copper to SMD pad copper (any net, excluding exposed pads hosting it); count < 0.15 mm.",
+   "automatable": "yes",
+   "priority": "should",
+   "sources": [
+    {
+     "name": "JLCPCB Rigid PCB Capabilities (track/space, via, annular ring, hole clearances, edge, soldermask bridge, ±20 % track tolerance)",
+     "url": "https://jlcpcb.com/capabilities/pcb-capabilities"
+    },
+    {
+     "name": "TI SLMA002H PowerPAD Thermally Enhanced Package §2.4 Thermal Vias (drill ≤ 0.33 mm, 5-9 vias small die, component-side cap = via + 0.1 mm)",
+     "url": "https://www.ti.com/lit/pdf/slma002"
+    },
+    {
+     "name": "Sierra Circuits - DFM issues to check (Class 2 via = drill + 7 mil, outer copper-to-edge 10 mil, V-score 15 mil, mask web 4 mil, slivers ~4 mil, pour-to-trace ≥ 7 mil)",
+     "url": "https://www.protoexpress.com/blog/dfm-issues-pcb-manufacturing/"
+    }
+   ]
+  },
+  {
+   "id": "V09",
+   "group": "Vias",
+   "rule": "Hole-to-copper and hole-to-hole spacing",
+   "threshold": "Via drill edge to other-net copper: good ≥ 0.25 mm, bad < 0.20 mm; via hole-to-hole ≥ 0.2 mm; PTH hole to track ≥ 0.28 mm (0.35 rec.). Sierra: drill-to-copper 8 mil.",
+   "check": "Distance from via drill circle to other-net copper on both layers; hole-to-hole edge distances; count violations.",
+   "automatable": "yes",
+   "priority": "should",
+   "sources": [
+    {
+     "name": "JLCPCB Rigid PCB Capabilities (track/space, via, annular ring, hole clearances, edge, soldermask bridge, ±20 % track tolerance)",
+     "url": "https://jlcpcb.com/capabilities/pcb-capabilities"
+    },
+    {
+     "name": "Altium - Preventing top DFM errors (acid traps, slivers, teardrops for small rings, outer edge 0.010 in, drill-to-copper 8 mil)",
+     "url": "https://resources.altium.com/p/preventing-top-dfm-errors-your-pcb-design"
+    }
+   ]
+  },
+  {
+   "id": "S02",
+   "group": "Spacing & edge",
+   "rule": "Component lead/termination spacing (IPC-2221B column A6)",
+   "threshold": "Pads of different components on nets ≥ 16 V: good ≥ 0.25 mm, bad < 0.13 mm. Nets ≤ 15 V: ≥ 0.13 mm.",
+   "check": "Pairs of pads with different refdes and different nets where max(V) ≥ 16 V: gap ≥ 0.25 mm; count violations.",
+   "automatable": "yes",
+   "priority": "should",
+   "sources": [
+    {
+     "name": "EMA - PCB clearance table per IPC-2221B Table 6-1 (B1, B2, B3, B4, A5, A6, A7)",
+     "url": "https://www.ema-eda.com/ema-resources/blog/pcb-clearance-and-creepage-distance-table/"
+    }
+   ]
+  },
+  {
+   "id": "S03",
+   "group": "Spacing & edge",
+   "rule": "Safety creepage/clearance for ≤ 60 V circuits (IEC 62368-1 ES1)",
+   "threshold": "good ≤ 60 V DC (ES1: no creepage table), bad > 60 V (IEC 62368-1 basic-insulation tables apply). Functional insulation may be short-circuited in single-fault tests (Annex B).",
+   "check": "Assert max net voltage ≤ 60 V from the net-voltage map; list high-energy net pairs (PACK+/VSYS/VBUS vs GND) for the fault-test review.",
+   "automatable": "partial",
+   "priority": "nice",
+   "sources": [
+    {
+     "name": "IEEE 802.3 PDCC - ES1/LPS/SELV summary: IEC 62368-1 §5.2.1.1 ES1 ≤ 60 V DC",
+     "url": "https://www.ieee802.org/3/ad_hoc/PDCC/public/2021/ES1_LPS_SELV_1_0821.pdf"
+    },
+    {
+     "name": "ECMA TR/106 (IEC 60950-1 vs 62368-1), p.75: 'functional insulation is not a safeguard; no requirements'; §5.3.6.1 only ES2/ES3 bare parts restricted",
+     "url": "https://r6.ieee.org/scv-pses/wp-content/uploads/sites/17/2019/05/ECMA-TR-106.pdf"
+    }
+   ]
+  },
+  {
+   "id": "S04",
+   "group": "Spacing & edge",
+   "rule": "Copper to routed board edge",
+   "threshold": "good ≥ 0.3 mm, bad < 0.2 mm (JLC routed edge ≥ 0.2; Sierra/Altium outer 0.010 in = 0.25).",
+   "check": "",
+   "automatable": "yes",
+   "priority": "must",
+   "sources": [
+    {
+     "name": "JLCPCB Rigid PCB Capabilities (track/space, via, annular ring, hole clearances, edge, soldermask bridge, ±20 % track tolerance)",
+     "url": "https://jlcpcb.com/capabilities/pcb-capabilities"
+    },
+    {
+     "name": "Sierra Circuits - DFM issues to check (Class 2 via = drill + 7 mil, outer copper-to-edge 10 mil, V-score 15 mil, mask web 4 mil, slivers ~4 mil, pour-to-trace ≥ 7 mil)",
+     "url": "https://www.protoexpress.com/blog/dfm-issues-pcb-manufacturing/"
+    },
+    {
+     "name": "Altium - Preventing top DFM errors (acid traps, slivers, teardrops for small rings, outer edge 0.010 in, drill-to-copper 8 mil)",
+     "url": "https://resources.altium.com/p/preventing-top-dfm-errors-your-pcb-design"
+    }
+   ]
+  },
+  {
+   "id": "S05",
+   "group": "Spacing & edge",
+   "rule": "Copper to V-cut / panel break edges",
+   "threshold": "Copper to V-score line: good ≥ 0.5 mm, bad < 0.4 mm (JLC ≥ 0.4; Sierra 15 mil). Mouse-bite boards: non-tab edges ≥ 0.2 mm (JLC).",
+   "check": "If a panel/V-score line is defined in the dump: distance of copper to that line; else skip.",
+   "automatable": "partial",
+   "priority": "nice",
+   "sources": [
+    {
+     "name": "JLCPCB Rigid PCB Capabilities (track/space, via, annular ring, hole clearances, edge, soldermask bridge, ±20 % track tolerance)",
+     "url": "https://jlcpcb.com/capabilities/pcb-capabilities"
+    },
+    {
+     "name": "Sierra Circuits - DFM issues to check (Class 2 via = drill + 7 mil, outer copper-to-edge 10 mil, V-score 15 mil, mask web 4 mil, slivers ~4 mil, pour-to-trace ≥ 7 mil)",
+     "url": "https://www.protoexpress.com/blog/dfm-issues-pcb-manufacturing/"
+    }
+   ]
+  },
+  {
+   "id": "S06",
+   "group": "Spacing & edge",
+   "rule": "Mounting-hole / screw-head keep-out",
+   "threshold": "Items in keep-out circle (Ø8 mm in kpi E1): good 0, bad ≥ 3. Head Ø of M2.5/M3 pan head ≈ 5-6 mm (unverified; take from the screw datasheet).",
+   "check": "",
+   "automatable": "yes",
+   "priority": "should",
+   "sources": [
+    {
+     "name": "JLCPCB Rigid PCB Capabilities (track/space, via, annular ring, hole clearances, edge, soldermask bridge, ±20 % track tolerance)",
+     "url": "https://jlcpcb.com/capabilities/pcb-capabilities"
+    }
+   ]
+  },
+  {
+   "id": "S07",
+   "group": "Spacing & edge",
+   "rule": "Pour-to-track clearance larger than track-to-track",
+   "threshold": "good ≥ 0.25 mm, bad < 0.152 mm (project DRC); Sierra recommends ≥ 7 mil (0.18 mm).",
+   "check": "For each fill polygon: min distance to other-net tracks/pads/vias on the same layer; count < 0.25 and < 0.152 mm separately.",
+   "automatable": "yes",
+   "priority": "should",
+   "sources": [
+    {
+     "name": "Sierra Circuits - DFM issues to check (Class 2 via = drill + 7 mil, outer copper-to-edge 10 mil, V-score 15 mil, mask web 4 mil, slivers ~4 mil, pour-to-trace ≥ 7 mil)",
+     "url": "https://www.protoexpress.com/blog/dfm-issues-pcb-manufacturing/"
+    }
+   ]
+  },
+  {
+   "id": "S08",
+   "group": "Spacing & edge",
+   "rule": "Spacing of high-dV/dt nodes from sensitive nets",
+   "threshold": "good ≥ 2.0 mm (or GND copper in between), bad < 0.5 mm (kpi D4 threshold). Doubling S (S > H) cuts crosstalk to ~1/4.",
+   "check": "Extend kpi D4: parallel adjacency between aggressor and victim nets; a gap < 2 mm counts unless GND copper lies between on the same layer.",
+   "automatable": "yes",
+   "priority": "should",
+   "sources": [
+    {
+     "name": "H. Johnson, 'Mitigating Crosstalk', High-Speed Digital Design newsletter 6:01 (S > H → crosstalk falls ~quadratically)",
+     "url": "https://sigcon.com/Pubs/news/6_01.htm"
+    }
+   ]
+  },
+  {
+   "id": "M01",
+   "group": "DFM",
+   "rule": "Minimum track/space by copper weight",
+   "threshold": "good ≥ 0.2 mm, bad < 0.127 mm (local fab) / < 0.10 mm (JLC 1 oz); 2 oz: ≥ 0.16 mm.",
+   "check": "",
+   "automatable": "yes",
+   "priority": "must",
+   "sources": [
+    {
+     "name": "JLCPCB Rigid PCB Capabilities (track/space, via, annular ring, hole clearances, edge, soldermask bridge, ±20 % track tolerance)",
+     "url": "https://jlcpcb.com/capabilities/pcb-capabilities"
+    },
+    {
+     "name": "JLCPCB blog - Thermal relief pad design (spokes 0.2-0.5 mm, >3 A direct connect, 1-3 mΩ per relief, IPC-7093 via arrays 0.25-0.33 mm @ 1.0-1.2 mm)",
+     "url": "https://jlcpcb.com/blog/thermal-relief-pad-design"
+    }
+   ]
+  },
+  {
+   "id": "M02",
+   "group": "DFM",
+   "rule": "Acid traps (acute copper angles)",
+   "threshold": "Count of acute (< 90°) copper angles: good 0, bad ≥ 15 (kpi C6).",
+   "check": "",
+   "automatable": "yes",
+   "priority": "should",
+   "sources": [
+    {
+     "name": "Altium - Preventing top DFM errors (acid traps, slivers, teardrops for small rings, outer edge 0.010 in, drill-to-copper 8 mil)",
+     "url": "https://resources.altium.com/p/preventing-top-dfm-errors-your-pcb-design"
+    }
+   ]
+  },
+  {
+   "id": "M03",
+   "group": "DFM",
+   "rule": "Copper and solder-mask slivers",
+   "threshold": "Copper feature width: good ≥ 0.15 mm, bad < 0.10 mm; mask strip between openings: bad < 0.10 mm.",
+   "check": "",
+   "automatable": "yes",
+   "priority": "should",
+   "sources": [
+    {
+     "name": "Sierra Circuits - DFM issues to check (Class 2 via = drill + 7 mil, outer copper-to-edge 10 mil, V-score 15 mil, mask web 4 mil, slivers ~4 mil, pour-to-trace ≥ 7 mil)",
+     "url": "https://www.protoexpress.com/blog/dfm-issues-pcb-manufacturing/"
+    },
+    {
+     "name": "Altium - Preventing top DFM errors (acid traps, slivers, teardrops for small rings, outer edge 0.010 in, drill-to-copper 8 mil)",
+     "url": "https://resources.altium.com/p/preventing-top-dfm-errors-your-pcb-design"
+    }
+   ]
+  },
+  {
+   "id": "M04",
+   "group": "DFM",
+   "rule": "Teardrops where rings are small or tracks are thin",
+   "threshold": "good ≥ 0.9, bad < 0.5. Qualifying: via ring ≤ 0.10 mm, or track ≤ 0.2 mm entering pad/via ≥ 2× wider, or wire/connector pads. No numeric IPC rule.",
+   "check": "Identify qualifying junctions; check for teardrop objects/polygons in the dump at the junction; share = with/total.",
+   "automatable": "partial",
+   "priority": "nice",
+   "sources": [
+    {
+     "name": "Altium - Use PCB teardrops to increase yield (drill wander, stress points; IPC-2221A mentions, no numeric rule)",
+     "url": "https://resources.altium.com/p/how-to-increase-design-yield-quality-with-teardrops"
+    },
+    {
+     "name": "Altium - Preventing top DFM errors (acid traps, slivers, teardrops for small rings, outer edge 0.010 in, drill-to-copper 8 mil)",
+     "url": "https://resources.altium.com/p/preventing-top-dfm-errors-your-pcb-design"
+    }
+   ]
+  },
+  {
+   "id": "M05",
+   "group": "DFM",
+   "rule": "Thermal relief for hand-soldered pads on pours",
+   "threshold": "Spoke width: good ≥ 0.25 mm, bad < 0.2 mm; 4 spokes; air gap 0.25-0.4 mm for SMD, 0.4-0.6 mm for THT (JLC blog).",
+   "check": "Detect pads joined to same-net fill only via narrow necks (spokes); measure spoke width (inscribed circle) and count.",
+   "automatable": "partial",
+   "priority": "should",
+   "sources": [
+    {
+     "name": "JLCPCB blog - Thermal relief pad design (spokes 0.2-0.5 mm, >3 A direct connect, 1-3 mΩ per relief, IPC-7093 via arrays 0.25-0.33 mm @ 1.0-1.2 mm)",
+     "url": "https://jlcpcb.com/blog/thermal-relief-pad-design"
+    },
+    {
+     "name": "Altium - Thermal relief design guide (≈ 8 mil spokes, 10 mil gap typical; hand-soldered SMD benefit)",
+     "url": "https://resources.altium.com/p/thermal-relief-design"
+    }
+   ]
+  },
+  {
+   "id": "M06",
+   "group": "DFM",
+   "rule": "Solid connection for current and thermal pads",
+   "threshold": "Relief-connected pads on ≥ 3 A nets or exposed pads: good 0, bad ≥ 1 (unless total spoke width ≥ W01 ΔT10 width).",
+   "check": "",
+   "automatable": "yes",
+   "priority": "must",
+   "sources": [
+    {
+     "name": "JLCPCB blog - Thermal relief pad design (spokes 0.2-0.5 mm, >3 A direct connect, 1-3 mΩ per relief, IPC-7093 via arrays 0.25-0.33 mm @ 1.0-1.2 mm)",
+     "url": "https://jlcpcb.com/blog/thermal-relief-pad-design"
+    },
+    {
+     "name": "TI SLMA002H PowerPAD Thermally Enhanced Package §2.4 Thermal Vias (drill ≤ 0.33 mm, 5-9 vias small die, component-side cap = via + 0.1 mm)",
+     "url": "https://www.ti.com/lit/pdf/slma002"
+    }
+   ]
+  },
+  {
+   "id": "M07",
+   "group": "DFM",
+   "rule": "Starved thermals (blocked spokes)",
+   "threshold": "Connected spokes: good 4, bad < 2 (common CAD practice; numeric minimum unverified).",
+   "check": "For relief pads: count distinct narrow necks joining the pad to the fill; flag < 2.",
+   "automatable": "partial",
+   "priority": "nice",
+   "sources": [
+    {
+     "name": "Pulsonix docs - plane thermal rules: minimum-connections check (numeric minimum not stated in fetched text)",
+     "url": "https://pulsonix.com/docs/Technology/idh_technology_thermal_rules"
+    },
+    {
+     "name": "Altium - Thermal relief design guide (≈ 8 mil spokes, 10 mil gap typical; hand-soldered SMD benefit)",
+     "url": "https://resources.altium.com/p/thermal-relief-design"
+    }
+   ]
+  },
+  {
+   "id": "M09",
+   "group": "DFM",
+   "rule": "Solder-mask web (dam) between pads",
+   "threshold": "good ≥ 0.12 mm, bad < 0.10 mm (green). Black/white mask needs 0.13 mm; 2 oz 0.20 mm. For 0.4 mm pitch QFN keep expansion ≤ 0.05 mm.",
+   "check": "For adjacent pads of different nets (including within one footprint): web = gap − 2×mask expansion (from dump, default 0.05 mm); count < 0.10 mm.",
+   "automatable": "yes",
+   "priority": "should",
+   "sources": [
+    {
+     "name": "JLCPCB Rigid PCB Capabilities (track/space, via, annular ring, hole clearances, edge, soldermask bridge, ±20 % track tolerance)",
+     "url": "https://jlcpcb.com/capabilities/pcb-capabilities"
+    },
+    {
+     "name": "Sierra Circuits KB - DFM rules (mask dam 5/4 mil, mask feature tolerance 1.5 mil, registration 2 mil)",
+     "url": "https://www.protoexpress.com/kb/dfm-rules/"
+    },
+    {
+     "name": "Sierra Circuits - DFM issues to check (Class 2 via = drill + 7 mil, outer copper-to-edge 10 mil, V-score 15 mil, mask web 4 mil, slivers ~4 mil, pour-to-trace ≥ 7 mil)",
+     "url": "https://www.protoexpress.com/blog/dfm-issues-pcb-manufacturing/"
+    }
+   ]
+  },
+  {
+   "id": "M10",
+   "group": "DFM",
+   "rule": "Solder-mask expansion and opening-to-trace clearance",
+   "threshold": "good ≥ 0.10 mm, bad < 0.09 mm (JLC). Expansion ≈ 0.05 mm/side (Sierra feature tolerance 1.5 mil, registration 2 mil).",
+   "check": "Buffer each pad by its mask expansion; distance to other-net tracks on the same side; count < 0.09 mm.",
+   "automatable": "yes",
+   "priority": "should",
+   "sources": [
+    {
+     "name": "JLCPCB Rigid PCB Capabilities (track/space, via, annular ring, hole clearances, edge, soldermask bridge, ±20 % track tolerance)",
+     "url": "https://jlcpcb.com/capabilities/pcb-capabilities"
+    },
+    {
+     "name": "Sierra Circuits KB - DFM rules (mask dam 5/4 mil, mask feature tolerance 1.5 mil, registration 2 mil)",
+     "url": "https://www.protoexpress.com/kb/dfm-rules/"
+    }
+   ]
+  },
+  {
+   "id": "M11",
+   "group": "DFM",
+   "rule": "PTH/NPTH holes for wires, connectors and screws",
+   "threshold": "PTH ring: good ≥ 0.25 mm, bad < 0.18 mm (JLC absolute minimum); PTH hole tolerance +0.13/−0.08 mm; NPTH ≥ 0.5 mm.",
+   "check": "For non-via pads with drill > 0: ring = (min pad dimension − drill)/2; NPTH drill ≥ 0.5 mm.",
+   "automatable": "yes",
+   "priority": "should",
+   "sources": [
+    {
+     "name": "JLCPCB Rigid PCB Capabilities (track/space, via, annular ring, hole clearances, edge, soldermask bridge, ±20 % track tolerance)",
+     "url": "https://jlcpcb.com/capabilities/pcb-capabilities"
+    },
+    {
+     "name": "Sierra Circuits - DFM issues to check (Class 2 via = drill + 7 mil, outer copper-to-edge 10 mil, V-score 15 mil, mask web 4 mil, slivers ~4 mil, pour-to-trace ≥ 7 mil)",
+     "url": "https://www.protoexpress.com/blog/dfm-issues-pcb-manufacturing/"
+    }
+   ]
+  },
+  {
+   "id": "G02",
+   "group": "Ground & return path",
+   "rule": "Zero fast-trace crossings of gaps, slots or island borders in the reference GND",
+   "threshold": "good = 0 gap crossings by fast nets, bad >= 2",
+   "check": "For each fast-net track sampled every 0.2 mm, record transitions in/out of the opposite-layer GND union; every out-run longer than 0.3 mm bounded by in-runs on both sides is one gap crossing; report count, location and gap length.",
+   "automatable": "yes",
+   "priority": "must",
+   "sources": [
+    {
+     "name": "TI SNVA638A AN-2155 'Layout Tips for EMI Reduction in DC/DC Converters', §2.4 eq. 2-7 (Ott loop formula, BW = 0.35/tr after Bogatin), §4 results table",
+     "url": "https://www.ti.com/lit/an/snva638a/snva638a.pdf"
+    },
+    {
+     "name": "TI SLYT512 'Grounding in mixed-signal systems demystified, Part 2' (Analog Applications Journal 2Q 2013), Figs 1-4 and connector-pin note",
+     "url": "https://www.ti.com/lit/pdf/slyt512"
+    },
+    {
+     "name": "Archambeault, 'Resistive vs. Inductive Return Current Paths, Part II', IEEE EMC Society Newsletter Design Tips, 2008, pp. 81-83 (Figs 2-5, Summary)",
+     "url": "https://fabacademy.org/2022/labs/fct/students/ricardo-marques/images/week13/BruceArchambeault-ReturnCurrentPaths.pdf"
+    },
+    {
+     "name": "T. Hubing, 'Common PCB Layout Errors that Cause Products to Fail EMC', IEEE SCV EMC chapter 2019 (slides 3, 6-9, 16)",
+     "url": "https://r6.ieee.org/scv-emcs/wp-content/uploads/sites/111/022019ToddHubing.pdf"
+    }
+   ]
+  },
+  {
+   "id": "G03",
+   "group": "Ground & return path",
+   "rule": "Longest slot/hole in BOTTOM GND <= lambda/20 at 1 GHz (about 7 mm)",
+   "threshold": "good <= 7.2 mm, bad > 14.5 mm (lambda/20 and lambda/10 at 1 GHz in FR4, er 4.3: lambda = 144.6 mm); at 2.45 GHz: 3.0 / 5.9 mm",
+   "check": "Union all GND/AGND copper on layer 2 inside the board circle (minus a 0.3 mm edge band); take interior holes and edge notches; for each, minimum_rotated_rectangle long side; report holes > 7.2 mm with centroid; skip NPTH/mic-port holes < 3 mm and the AGND island border.",
+   "automatable": "yes",
+   "priority": "should",
+   "sources": [
+    {
+     "name": "M.K. Armstrong, 'PCB design techniques for lowest-cost EMC compliance: part 1', IEE ECEJ 11(4) 1999 - as quoted in Altium docs: stitch <= lambda/10, preferably lambda/20, stubs no longer",
+     "url": "https://altium.com/documentation/altium-nexus/via-stitching-via-shielding-pcb"
+    },
+    {
+     "name": "TI SNVA638A AN-2155 'Layout Tips for EMI Reduction in DC/DC Converters', §2.4 eq. 2-7 (Ott loop formula, BW = 0.35/tr after Bogatin), §4 results table",
+     "url": "https://www.ti.com/lit/an/snva638a/snva638a.pdf"
+    }
+   ]
+  },
+  {
+   "id": "G05",
+   "group": "Ground & return path",
+   "rule": "One ground net; separate circuits by placement, not by splitting copper",
+   "threshold": "good = 1 connected layer-2 GND region (any other fragment linked by >= 2 vias), bad >= 3 disconnected regions; ground net names: good <= 2 (GND, AGND)",
+   "check": "Count ground-like net names (GND, AGND, PGND, ...). Build connectivity of layer-2 GND polygons through vias/pads to layer-1 GND; count layer-2 GND components with area > 1 mm2 not reachable from the largest one.",
+   "automatable": "yes",
+   "priority": "must",
+   "sources": [
+    {
+     "name": "TI SLYT512 'Grounding in mixed-signal systems demystified, Part 2' (Analog Applications Journal 2Q 2013), Figs 1-4 and connector-pin note",
+     "url": "https://www.ti.com/lit/pdf/slyt512"
+    },
+    {
+     "name": "T. Hubing, 'Common PCB Layout Errors that Cause Products to Fail EMC', IEEE SCV EMC chapter 2019 (slides 3, 6-9, 16)",
+     "url": "https://r6.ieee.org/scv-emcs/wp-content/uploads/sites/111/022019ToddHubing.pdf"
+    },
+    {
+     "name": "E. Bogatin, 'Worst Design Practices for Controlling EMC Problems', Signal Integrity Journal, 2020-12-29 (split planes, 20-H vs 2H-3H, slow the risetime)",
+     "url": "https://www.signalintegrityjournal.com/blogs/4-eric-bogatin-signal-integrity-journal-technical-editor/post/1978-worst-design-practices-for-controlling-emc-problems"
+    },
+    {
+     "name": "ADI MT-031 'Grounding Data Converters and Solving the Mystery of AGND and DGND' (analog.com timed out on 2026-12-09; content cross-checked via TI SLYT499/512)",
+     "url": "https://www.analog.com/media/en/training-seminars/tutorials/MT-031.pdf"
+    }
+   ]
+  },
+  {
+   "id": "G06",
+   "group": "Ground & return path",
+   "rule": "TOP GND pour stitched: no point farther than lambda/20 (about 7 mm) from a stitching via",
+   "threshold": "good: max distance inside a top-GND fragment to the nearest GND via <= 7.2 mm (lambda/20 @ 1 GHz, er 4.3); bad > 14.5 mm (lambda/10)",
+   "check": "For each layer-1 GND pour fragment after rebuild: anchors = GND vias + GND through-hole pads + GND SMD pads with a via within 1 mm; sample the fragment on a 0.5 mm grid plus its boundary; max distance to nearest anchor per fragment; list fragments > 7.2 mm.",
+   "automatable": "yes",
+   "priority": "should",
+   "sources": [
+    {
+     "name": "M.K. Armstrong, 'PCB design techniques for lowest-cost EMC compliance: part 1', IEE ECEJ 11(4) 1999 - as quoted in Altium docs: stitch <= lambda/10, preferably lambda/20, stubs no longer",
+     "url": "https://altium.com/documentation/altium-nexus/via-stitching-via-shielding-pcb"
+    },
+    {
+     "name": "Rick Hartley, 'Grounding to Control Noise and EMI', IPC Midwest 2007 (slides: 2-layer microwave-style stack, transfer via near signal via, Fmax = 0.5/Tr, connector pin assignment)",
+     "url": "https://www.ipc.org/system/files/technical_resource/E14%26S03-02.pdf"
+    }
+   ]
+  },
+  {
+   "id": "G07",
+   "group": "Ground & return path",
+   "rule": "No floating copper: every island tied to a net; GND islands need at least one via",
+   "threshold": "good = 0 floating islands, bad >= 1",
+   "check": "Fills with empty net = island. For every GND pour fragment on each layer: if it has no via, no pad and no link except spokes < 0.3 mm, it is floating. Exclude the U17 DRAIN island.",
+   "automatable": "yes",
+   "priority": "must",
+   "sources": [
+    {
+     "name": "M.K. Armstrong, 'PCB design techniques for lowest-cost EMC compliance: part 1', IEE ECEJ 11(4) 1999 - as quoted in Altium docs: stitch <= lambda/10, preferably lambda/20, stubs no longer",
+     "url": "https://altium.com/documentation/altium-nexus/via-stitching-via-shielding-pcb"
+    }
+   ]
+  },
+  {
+   "id": "G08",
+   "group": "Ground & return path",
+   "rule": "Dense GND stitching around the ESP32 module and connectors (<= 6 mm pitch)",
+   "threshold": "good: largest gap between consecutive GND vias along a ring 3 mm outside the part <= 6.0 mm; bad > 10 mm",
+   "check": "Ring = U2 bbox buffered 3 mm (J1, J2, USB-C and jack bboxes buffered 2 mm); collect GND vias within 1.5 mm of the ring, project to ring arc length, report the largest gap between consecutive vias (skip ring parts outside the board).",
+   "automatable": "yes",
+   "priority": "should",
+   "sources": [
+    {
+     "name": "Espressif ESP32-S3 Hardware Design Guidelines - PCB Layout Design (module positioning, GND plane, decoupling, USB return vias, magnetic parts)",
+     "url": "https://docs.espressif.com/projects/esp-hardware-design-guidelines/en/latest/esp32s3/pcb-layout-design.html"
+    },
+    {
+     "name": "M.K. Armstrong, 'PCB design techniques for lowest-cost EMC compliance: part 1', IEE ECEJ 11(4) 1999 - as quoted in Altium docs: stitch <= lambda/10, preferably lambda/20, stubs no longer",
+     "url": "https://altium.com/documentation/altium-nexus/via-stitching-via-shielding-pcb"
+    }
+   ]
+  },
+  {
+   "id": "G09",
+   "group": "Ground & return path",
+   "rule": "Power and switching copper >= 2h (about 3 mm) from the board edge",
+   "threshold": "good >= 3.0 mm (2h), bad < 1.0 mm",
+   "check": "For nets in the PWR set plus SW nets: min distance of track/fill/pad geometry to the board circle; list objects closer than 3 mm with length or area; flag 5V_LED ring only.",
+   "automatable": "yes",
+   "priority": "should",
+   "sources": [
+    {
+     "name": "E. Bogatin, 'Worst Design Practices for Controlling EMC Problems', Signal Integrity Journal, 2020-12-29 (split planes, 20-H vs 2H-3H, slow the risetime)",
+     "url": "https://www.signalintegrityjournal.com/blogs/4-eric-bogatin-signal-integrity-journal-technical-editor/post/1978-worst-design-practices-for-controlling-emc-problems"
+    },
+    {
+     "name": "LearnEMC 'EMC Design Myths' (90-degree corners, 20-H rule, 3W rule)",
+     "url": "https://www.learnemc.com/emc-design-myths"
+    }
+   ]
+  },
+  {
+   "id": "G10",
+   "group": "Ground & return path",
+   "rule": "Board-to-board header: >= 40 % GND pins and every sensitive or high-current pin next to its return",
+   "threshold": "good >= 0.40 GND-pin fraction, bad < 0.25",
+   "check": "From J1 pad nets: fraction of pads on GND/AGND; for each non-ground pad, check that a neighbour pad at one pitch (1.27 mm, same or opposite row) is GND/AGND.",
+   "automatable": "partial",
+   "priority": "should",
+   "sources": [
+    {
+     "name": "TI SLYT512 'Grounding in mixed-signal systems demystified, Part 2' (Analog Applications Journal 2Q 2013), Figs 1-4 and connector-pin note",
+     "url": "https://www.ti.com/lit/pdf/slyt512"
+    },
+    {
+     "name": "Rick Hartley, 'Grounding to Control Noise and EMI', IPC Midwest 2007 (slides: 2-layer microwave-style stack, transfer via near signal via, Fmax = 0.5/Tr, connector pin assignment)",
+     "url": "https://www.ipc.org/system/files/technical_resource/E14%26S03-02.pdf"
+    }
+   ]
+  },
+  {
+   "id": "G11",
+   "group": "Ground & return path",
+   "rule": "Same-layer GND pour beside fast traces (2-layer microwave-style stack)",
+   "threshold": "good >= 0.60 of fast-trace length with same-layer GND within 0.5 mm on >= 1 side, bad < 0.20 (estimate)",
+   "check": "Sample fast-net tracks every 0.2 mm; at each sample test whether same-layer GND copper lies within w/2 + 0.5 mm along the left or right normal; ratio of covered length.",
+   "automatable": "yes",
+   "priority": "nice",
+   "sources": [
+    {
+     "name": "Rick Hartley, 'Grounding to Control Noise and EMI', IPC Midwest 2007 (slides: 2-layer microwave-style stack, transfer via near signal via, Fmax = 0.5/Tr, connector pin assignment)",
+     "url": "https://www.ipc.org/system/files/technical_resource/E14%26S03-02.pdf"
+    },
+    {
+     "name": "M.K. Armstrong, 'PCB design techniques for lowest-cost EMC compliance: part 1', IEE ECEJ 11(4) 1999 - as quoted in Altium docs: stitch <= lambda/10, preferably lambda/20, stubs no longer",
+     "url": "https://altium.com/documentation/altium-nexus/via-stitching-via-shielding-pcb"
+    }
+   ]
+  },
+  {
+   "id": "E01",
+   "group": "EMC / ESD / RF",
+   "rule": "Radiated target: EN 55032 / CISPR 32 Class B with >= 6 dB pre-scan margin; scan up to 6 GHz",
+   "threshold": "good: pre-scan margin >= 6 dB to Class B in every band, bad < 3 dB (SLYY142 Table 3 extrapolates 10 m to 3 m with +10.5 dB; EN 55032 Table A.4 uses 40/47 at 3 m per file 02)",
+   "check": "Not measurable on geometry; track as pre-scan result (tinySA + near-field probes + CM current clamp) per band.",
+   "automatable": "no",
+   "priority": "must",
+   "sources": [
+    {
+     "name": "TI SLYY142 'An overview of radiated EMI specifications for power supplies', Tables 3, 5, 6",
+     "url": "https://www.ti.com/lit/pdf/slyy142"
+    }
+   ]
+  },
+  {
+   "id": "E02",
+   "group": "EMC / ESD / RF",
+   "rule": "Conducted emission is judged at the shipped adapter AC side; VBUS input filter must not be bypassed",
+   "threshold": "good: filter input-side vs output-side copper separation >= 3 mm and no parallel run > 5 mm; bad < 1 mm",
+   "check": "Identify filter elements by designator between USB-C VBUS and J2 VBUS_CHG; input-side copper = nets before the series element, output-side = after it; min same-layer distance >= 3 mm and parallel adjacency (< 1 mm apart) <= 5 mm.",
+   "automatable": "partial",
+   "priority": "should",
+   "sources": [
+    {
+     "name": "TI SNVA638A AN-2155 'Layout Tips for EMI Reduction in DC/DC Converters', §2.4 eq. 2-7 (Ott loop formula, BW = 0.35/tr after Bogatin), §4 results table",
+     "url": "https://www.ti.com/lit/an/snva638a/snva638a.pdf"
+    },
+    {
+     "name": "T. Hubing, 'Common PCB Layout Errors that Cause Products to Fail EMC', IEEE SCV EMC chapter 2019 (slides 3, 6-9, 16)",
+     "url": "https://r6.ieee.org/scv-emcs/wp-content/uploads/sites/111/022019ToddHubing.pdf"
+    }
+   ]
+  },
+  {
+   "id": "E03",
+   "group": "EMC / ESD / RF",
+   "rule": "Every wire is an antenna: 5 uA CM current fails Class B - pair the wire pads, filter them, keep fast copper away",
+   "threshold": "good: pair-pad centre distance <= 4 mm and 0 fast/SW copper within 5 mm of wire pads; bad: > 10 mm or SW copper within 2 mm",
+   "check": "For each pad pair (TP1/TP2, TP6/TP7, TP4/TP5): centroid distance; keep-out: min distance from wire pads to FAST or SW-net copper on either layer (report < 5 mm).",
+   "automatable": "yes",
+   "priority": "must",
+   "sources": [
+    {
+     "name": "LearnEMC Question of the Week 2021-06-28 (5 uA common-mode current, ~1 nW, 8 uA on 1 m at 30 MHz)",
+     "url": "https://learnemc.com/qotw-210628"
+    },
+    {
+     "name": "T. Hubing, 'Common PCB Layout Errors that Cause Products to Fail EMC', IEEE SCV EMC chapter 2019 (slides 3, 6-9, 16)",
+     "url": "https://r6.ieee.org/scv-emcs/wp-content/uploads/sites/111/022019ToddHubing.pdf"
+    }
+   ]
+  },
+  {
+   "id": "E04",
+   "group": "EMC / ESD / RF",
+   "rule": "ESD: product must pass +/-4 kV contact and +/-8 kV air (criterion B); rate every TVS for IEC level 4 (+/-8 / +/-15 kV)",
+   "threshold": "good: TVS IEC 61000-4-2 contact rating >= 8 kV (level 4); bad < 4 kV",
+   "check": "Attribute check: every net touching a connector pad, key switch or exposed pad has a TVS; compare the part IEC rating (lookup table) to 8 kV.",
+   "automatable": "partial",
+   "priority": "must",
+   "sources": [
+    {
+     "name": "TI SLVA680A 'ESD Protection Layout Guide' (rev. 2022), §1, §2.1-2.4",
+     "url": "https://www.ti.com/lit/pdf/slva680"
+    },
+    {
+     "name": "IEC 61000-4-2:2025 Ed. 3.0 official preview (replaces the 2008 edition; Table 1 test levels)",
+     "url": "https://assets.vde-verlag.de/iec-normen/preview-pdf/info_iec61000-4-2%7Bed3.0%7Db.pdf"
+    },
+    {
+     "name": "IEC 61000-4-2 level summary (levels 1-4: 2/4/6/8 kV contact, 2/4/8/15 kV air; 0.8 ns rise)",
+     "url": "https://en.wikipedia.org/wiki/IEC_61000-4-2"
+    },
+    {
+     "name": "ESP32-S3-WROOM-1/1U Datasheet v1.8: Fig. 9-1 peripheral schematic (22 uF + 0.1 uF), pin-layout note (-1U no keepout), §10 antenna (<= 2.33 dBi, U.FL gen 1), Fig. 11-2, §12.2 ESD",
+     "url": "https://www.espressif.com/sites/default/files/documentation/esp32-s3-wroom-1_wroom-1u_datasheet_en.pdf"
+    }
+   ]
+  },
+  {
+   "id": "E05",
+   "group": "EMC / ESD / RF",
+   "rule": "TVS at the connector, first in line, no via between connector and TVS",
+   "threshold": "good <= 3 mm copper path from connector pin to TVS pad with 0 vias; bad > 10 mm or any via on that path",
+   "check": "",
+   "automatable": "yes",
+   "priority": "must",
+   "sources": [
+    {
+     "name": "TI SLVA680A 'ESD Protection Layout Guide' (rev. 2022), §1, §2.1-2.4",
+     "url": "https://www.ti.com/lit/pdf/slva680"
+    }
+   ]
+  },
+  {
+   "id": "E06",
+   "group": "EMC / ESD / RF",
+   "rule": "No stub to the TVS; GND via within 1 mm of the TVS ground pad",
+   "threshold": "good: GND via <= 1.0 mm from TVS ground pad and stub <= 0.5 mm; bad > 3.0 mm",
+   "check": "For each TVS: distance from its GND pad to the nearest GND via (edge to edge); stub = distance from the protected net through-path (connector to IC) to the TVS signal pad (0 if the path passes through the pad).",
+   "automatable": "yes",
+   "priority": "must",
+   "sources": [
+    {
+     "name": "TI SLVA680A 'ESD Protection Layout Guide' (rev. 2022), §1, §2.1-2.4",
+     "url": "https://www.ti.com/lit/pdf/slva680"
+    }
+   ]
+  },
+  {
+   "id": "E07",
+   "group": "EMC / ESD / RF",
+   "rule": "Keep-out for unprotected traces along the connector-to-TVS segment; corners <= 45 deg there",
+   "threshold": "good >= 1.0 mm clearance from other nets to the connector-to-TVS segment (estimate), bad < 0.3 mm; corners on that segment <= 45 deg",
+   "check": "Segment = copper path from connector pad to TVS pad (E05); buffer 1.0 mm; count other-net copper on the same layer intersecting it, and other-layer copper within 1 mm of vias on it; flag turns sharper than 45 deg between consecutive pieces.",
+   "automatable": "yes",
+   "priority": "should",
+   "sources": [
+    {
+     "name": "TI SLVA680A 'ESD Protection Layout Guide' (rev. 2022), §1, §2.1-2.4",
+     "url": "https://www.ti.com/lit/pdf/slva680"
+    }
+   ]
+  },
+  {
+   "id": "E08",
+   "group": "EMC / ESD / RF",
+   "rule": "User keys and touchable lines: TVS within 3 mm of the switch pin, then a series R to the GPIO",
+   "threshold": "good <= 3 mm switch pad to TVS pad, bad > 10 mm",
+   "check": "For each key switch: shortest copper path from its signal pad to the TVS pad on the same net; check that a series R exists between the TVS node and the ESP pad.",
+   "automatable": "yes",
+   "priority": "must",
+   "sources": [
+    {
+     "name": "TI SLVA680A 'ESD Protection Layout Guide' (rev. 2022), §1, §2.1-2.4",
+     "url": "https://www.ti.com/lit/pdf/slva680"
+    },
+    {
+     "name": "ESP32-S3-WROOM-1/1U Datasheet v1.8: Fig. 9-1 peripheral schematic (22 uF + 0.1 uF), pin-layout note (-1U no keepout), §10 antenna (<= 2.33 dBi, U.FL gen 1), Fig. 11-2, §12.2 ESD",
+     "url": "https://www.espressif.com/sites/default/files/documentation/esp32-s3-wroom-1_wroom-1u_datasheet_en.pdf"
+    }
+   ]
+  },
+  {
+   "id": "E09",
+   "group": "EMC / ESD / RF",
+   "rule": "Connector shells and the AUX sleeve: low-inductance ESD path to GND at the connector",
+   "threshold": "good >= 2 GND vias within 1 mm of each shell pad and a sleeve-to-GND clamp within 5 mm of the jack; bad 0",
+   "check": "USB-C shell pads: count GND vias within 1 mm; presence of a TVS/diode between the AGND (sleeve) net and GND within 5 mm of the jack footprint.",
+   "automatable": "partial",
+   "priority": "should",
+   "sources": [
+    {
+     "name": "TI SLVA680A 'ESD Protection Layout Guide' (rev. 2022), §1, §2.1-2.4",
+     "url": "https://www.ti.com/lit/pdf/slva680"
+    },
+    {
+     "name": "TI SLYT499 'Grounding in mixed-signal systems demystified, Part 1' (AAJ 1Q 2013), Fig. 2 (AGND/DGND to analog plane; back-to-back Schottky keep < 0.3 V)",
+     "url": "https://www.ti.com/lit/pdf/slyt499"
+    }
+   ]
+  },
+  {
+   "id": "E10",
+   "group": "EMC / ESD / RF",
+   "rule": "Openings and LED light slot: outermost copper toward any opening is stitched GND",
+   "threshold": "good >= 0.80 of 2-degree perimeter bins whose outermost copper (r > 42 mm) is GND, bad < 0.40 (estimate); guide: 15 kV arcs about 1 cm in air (unverified)",
+   "check": "Bin the perimeter into 180 bins of 2 deg; per bin, the copper object (track, pad, fill or pour on either layer) with max radius > 42 mm; fraction of bins where it is GND. Also min distance from mic port holes to non-GND copper.",
+   "automatable": "yes",
+   "priority": "should",
+   "sources": [
+    {
+     "name": "TI SLVA680A 'ESD Protection Layout Guide' (rev. 2022), §1, §2.1-2.4",
+     "url": "https://www.ti.com/lit/pdf/slva680"
+    },
+    {
+     "name": "MD&DI 'Blocking ESD at the Enclosure' (15 kV arcs ~1 cm in air; >= 2 cm air path to metal behind openings) - search snippet only, page returned 403",
+     "url": "https://www.mddionline.com/news/blocking-esd-enclosure"
+    }
+   ]
+  },
+  {
+   "id": "E11",
+   "group": "EMC / ESD / RF",
+   "rule": "EN / CHIP_PU reset line: RC at the module pin, short trace, away from edges and openings",
+   "threshold": "good: EN cap pad <= 3 mm from U2 pin 3, total EN trace <= 15 mm (estimate), >= 5 mm from board edge; bad: cap > 8 mm from the pin",
+   "check": "Find the EN net of U2 (pin 3): distance from the EN capacitor pad to the U2 pin-3 pad; total routed length of the EN net; min distance of EN copper to the board circle.",
+   "automatable": "yes",
+   "priority": "should",
+   "sources": [
+    {
+     "name": "ESP32-S3-WROOM-1/1U Datasheet v1.8: Fig. 9-1 peripheral schematic (22 uF + 0.1 uF), pin-layout note (-1U no keepout), §10 antenna (<= 2.33 dBi, U.FL gen 1), Fig. 11-2, §12.2 ESD",
+     "url": "https://www.espressif.com/sites/default/files/documentation/esp32-s3-wroom-1_wroom-1u_datasheet_en.pdf"
+    },
+    {
+     "name": "TI SLVA680A 'ESD Protection Layout Guide' (rev. 2022), §1, §2.1-2.4",
+     "url": "https://www.ti.com/lit/pdf/slva680"
+    }
+   ]
+  },
+  {
+   "id": "E12",
+   "group": "EMC / ESD / RF",
+   "rule": "ESP32-S3-WROOM-1U: U.FL end and coax route >= 15 mm from switching and magnetic parts; antenna <= 2.33 dBi",
+   "threshold": "good >= 15 mm from the U.FL end of the module to the nearest SW copper / power inductor / speaker or battery wire pad; bad < 8 mm (estimate)",
+   "check": "Locate the U.FL end of the module from the footprint (antenna-side short edge); min distance from that 5 x 5 mm region to SW-net copper, L2/L3/L4/L10/L11 bodies and TP1/TP2/TP4-TP7 pads. Coax and antenna position are enclosure-level (manual).",
+   "automatable": "yes",
+   "priority": "must",
+   "sources": [
+    {
+     "name": "Espressif ESP32-S3 Hardware Design Guidelines - PCB Layout Design (module positioning, GND plane, decoupling, USB return vias, magnetic parts)",
+     "url": "https://docs.espressif.com/projects/esp-hardware-design-guidelines/en/latest/esp32s3/pcb-layout-design.html"
+    },
+    {
+     "name": "ESP32-S3-WROOM-1/1U Datasheet v1.8: Fig. 9-1 peripheral schematic (22 uF + 0.1 uF), pin-layout note (-1U no keepout), §10 antenna (<= 2.33 dBi, U.FL gen 1), Fig. 11-2, §12.2 ESD",
+     "url": "https://www.espressif.com/sites/default/files/documentation/esp32-s3-wroom-1_wroom-1u_datasheet_en.pdf"
+    }
+   ]
+  },
+  {
+   "id": "E14",
+   "group": "EMC / ESD / RF",
+   "rule": "RED radio spurious (EN 300 328): cabinet emissions in TX and RX mode",
+   "threshold": "good >= 6 dB margin to EN 300 328 V2.2.2 Tables 12/13 in TX and RX mode; bad <= 0 dB",
+   "check": "Lab or pre-scan in TX (EspRFTestTool non-signaling) and RX mode with amp, LEDs and charger at full load; plus a Wi-Fi self-desense throughput test.",
+   "automatable": "no",
+   "priority": "should",
+   "sources": [
+    {
+     "name": "ETSI EN 300 328 V2.2.2 (2019-07) §4.3.2.9.3 Table 12 (TX spurious), §4.3.2.10.3 Table 13 (RX spurious)",
+     "url": "https://www.etsi.org/deliver/etsi_en/300300_300399/300328/02.02.02_60/en_300328v020202p.pdf"
+    }
+   ]
+  },
+  {
+   "id": "P01",
+   "group": "Power & thermal",
+   "rule": "Hot loop (Cin -> high-side FET -> low-side FET -> GND -> Cin) enclosed area",
+   "threshold": "good <= 4 mm², bad > 12 mm². AN-2155 Eq.1: E = 263e-16 * f² * A * I / r; worked example 12 mm² loop, f = 35 MHz (0.35/10 ns), I = 1.05 A -> 42.6 dBuV/m at 3 m, above the 40 dBuV/m Class-B line; E scales linearly with A (half the area = -6 dB). AN-2155 image-plane benefit (12 -> 7 mm²) assumes 0.25 mm to the plane; the image loop is 2 x perimeter x h, so at h = 1.5 mm it is ~42 mm² and gives no benefit on the reference 2-layer 1.6 mm board.",
+   "check": "",
+   "automatable": "yes",
+   "priority": "must",
+   "sources": [
+    {
+     "name": "TI SNVA638A (AN-2155) §2.4 Eq.1-7, p5-6",
+     "url": "https://www.ti.com/lit/pdf/snva638"
+    },
+    {
+     "name": "TI SLYT682 (AAJ 3Q2016) p1-3, Fig 1",
+     "url": "https://www.ti.com/lit/pdf/slyt682"
+    }
+   ]
+  },
+  {
+   "id": "P04",
+   "group": "Power & thermal",
+   "rule": "Switch-node copper: minimum area, short, only as wide as the current needs",
+   "threshold": "SW-net copper area (tracks + fills + vias, both layers) excluding the IC SW pad and the inductor pad: U3 good <= 8 mm², U15 <= 12 mm², U13 SW1/SW2 <= 25 mm² each; bad > 2x the good value. Numbers are engineering estimates: TI gives no figure; AN-2155 measured that doubling SW length on a board with a GND plane cost < 1 dB far-field but raised near-field.",
+   "check": "area = unary_union(tracks, fills, via disks of nets U3:SW, U15:SW, SW1, SW2 on both layers).area minus IC SW pad and inductor pad areas; also longest centreline length. Compare to per-net targets.",
+   "automatable": "yes",
+   "priority": "should",
+   "sources": [
+    {
+     "name": "TI SLYT614 Step #2, p2",
+     "url": "https://www.ti.com/lit/pdf/slyt614"
+    },
+    {
+     "name": "TI SNVA638A (AN-2155) §4 results table, p8",
+     "url": "https://www.ti.com/lit/pdf/snva638"
+    }
+   ]
+  },
+  {
+   "id": "P05",
+   "group": "Power & thermal",
+   "rule": "Uninterrupted opposite-layer GND under SW copper, hot loops and inductors",
+   "threshold": "Fraction of the 2 mm-buffered footprint of (SW copper + hot-loop polygons from P01 + inductor bodies) covered by GND copper on the opposite layer: good = 1.00, bad < 0.90. The 2-layer SW stub itself (U13 SW1/SW2 routed on bottom) is exempt but must be surrounded by GND pour. AN-2155 results: GND cut under high-current path -6 dB margin; GND plane added +4 dB.",
+   "check": "zone = union(SW copper, P01 loop polygons, inductor courtyards).buffer(2.0); covered = zone ∩ GND copper of the opposite layer; fraction = covered.area / zone.area; list non-GND tracks crossing zone on the opposite layer.",
+   "automatable": "yes",
+   "priority": "must",
+   "sources": [
+    {
+     "name": "TI SNVA638A (AN-2155) §4 results table, p8",
+     "url": "https://www.ti.com/lit/pdf/snva638"
+    },
+    {
+     "name": "TI SLYT682 p5-6",
+     "url": "https://www.ti.com/lit/pdf/slyt682"
+    }
+   ]
+  },
+  {
+   "id": "P06",
+   "group": "Power & thermal",
+   "rule": "Power inductor: shielded, dot (winding start) to SW, <= 3 mm from SW pin, no foreign top copper under the body",
+   "threshold": "SW pin to inductor pad gap: good <= 3 mm, bad > 6 mm (estimate). Dot to SW: up to 8 dB lower E-field, H-field unchanged (Wurth ANP047c §2.2); metal shielding -10 dB E-field (ANP047c §3.1); shielded inductor improves near and far field, importance HIGH (AN-2155 §4). Top-layer copper keepout under inductor to limit SW -> VOUT capacitive coupling (SLYT682 p6). Closed-core, avoid stick/open cores (AN-1149 §1).",
+   "check": "For each power inductor: distance IC SW pad -> inductor SW pad; pin connected to SW net should be the dotted pin (needs per-footprint dot map); tracks/fills of nets other than {SW, its VOUT, GND} intersecting the inductor body bbox on the top layer = 0.",
+   "automatable": "partial",
+   "priority": "should",
+   "sources": [
+    {
+     "name": "Wurth ANP047c §2.2 & §3.1, p4-7",
+     "url": "https://we-online.com/components/media/o109027v410%20ANP047c_The%20Behavior%20of%20Electro-Magnetic%20Radiation%20of%20Power%20Inductors%20in%20Power%20Management.pdf"
+    },
+    {
+     "name": "TI SNVA638A (AN-2155) §4, p8",
+     "url": "https://www.ti.com/lit/pdf/snva638"
+    },
+    {
+     "name": "TI SLYT682 p6",
+     "url": "https://www.ti.com/lit/pdf/slyt682"
+    },
+    {
+     "name": "TI SNVA021C (AN-1149) §1, p2",
+     "url": "https://www.ti.com/lit/pdf/snva021"
+    }
+   ]
+  },
+  {
+   "id": "P10",
+   "group": "Power & thermal",
+   "rule": "Size MLCCs by effective capacitance at DC bias, not by nominal value",
+   "threshold": "Vwork/Vrated for class-2 bulk caps: good <= 0.5, bad > 0.8. Data: TDK C3216X5R1V226M (22 uF 35 V X5R 1206) loses 86 % at 20 V = 57 % of rating (TI SLVA890 §5.1, Fig 10). TI rule of thumb: C_eff ~ C * (1 - V/Vrated) (SLAA701B §1.5.2). Maxim/ADI 5527: 4.7 uF 6.3 V 0603 at 5 V and 85 °C -> 0.33 uF (page not fetched, headline only). Estimate for the reference 10 uF 25 V X5R 0805: ~3-5 uF left (unverified; read the exact part curve in Murata SimSurfing / Wurth REDEXPERT).",
+   "check": "",
+   "automatable": "partial",
+   "priority": "must",
+   "sources": [
+    {
+     "name": "TI SLVA890 §5.1 Fig 10, p7",
+     "url": "https://www.ti.com/lit/pdf/slva890"
+    },
+    {
+     "name": "TI SLAA701B §1.5.2, p31-32",
+     "url": "https://www.ti.com/lit/pdf/slaa701"
+    },
+    {
+     "name": "Maxim/ADI tutorial 5527 (headline only)",
+     "url": "https://www.analog.com/en/resources/technical-articles/temperature-and-voltage-variation-ceramic-capacitor.html"
+    },
+    {
+     "name": "Murata Capacitor Guide: voltage characteristics",
+     "url": "https://article.murata.com/article/voltage-characteristics-of-electrostatic-capacitance"
+    }
+   ]
+  },
+  {
+   "id": "P14",
+   "group": "Power & thermal",
+   "rule": "2 mOhm shunt Kelvin: taps at inner pad edges, no shared copper, quiet BAT- island tied at one point",
+   "threshold": "Shared high-current copper between sense tap and R51 body: good <= 0.05 sq (<= 1.25 % gain error), bad > 0.5 sq (12.5 %). 1 oz = 0.5 mOhm/sq and solder joints 10-100 uOhm each = 0.5-5 % of 2 mOhm (TI SDAA115). Four-wire connection 'most commonly used below 0.5 mOhm' (TI SBOA197), strongly advised at 2 mOhm. Calibration absorbs a fixed offset, but copper TCR (+0.39 %/°C, physics) makes it drift.",
+   "check": "Check SRP/SRN tracks terminate inside R51 pad polygons and leave from the inner edge (side facing the other pad); R53/R55 pads do not intersect any GND/BAT- pour; count copper connections between the quiet BAT- pour and the high-current BAT- copper (must be 1, at R51); measure distance along current direction from tap to pad edge -> squares.",
+   "automatable": "partial",
+   "priority": "must",
+   "sources": [
+    {
+     "name": "TI SDAA115 §2, p2-4",
+     "url": "https://www.ti.com/lit/pdf/sdaa115"
+    },
+    {
+     "name": "TI SBOA197 Fig 2, p1",
+     "url": "https://www.ti.com/lit/pdf/sboa197"
+    }
+   ]
+  },
+  {
+   "id": "P16",
+   "group": "Power & thermal",
+   "rule": "Copper area per watt (~15 cm²/W for 40 °C rise) and whole-board thermal budget",
+   "threshold": "AN-2020 rule 1: >= 15.29 cm² (2.37 in²) per W for a 40 °C rise, natural convection, both sides solid copper; airflow can halve it, an enclosure makes it worse. AN-1520: 28-pin e-TSSOP on 2-layer 1/1 oz with 2 in² bottom plane θJA = 43.4-47.6 °C/W vs ~25 °C/W on 4-layer. AN-2020 rule 3: 1 oz -> 2 oz on a 2-layer 3x3 in board: 28.3 -> 21.2 °C/W.",
+   "check": "For each hot IC (U7, U13, U15) take the GND copper connected to its GND/EP pads (union of both layers, projected), split shared copper by Voronoi cells between hot ICs, compare area to 15 cm²/W x P_est; also report total board copper vs total estimated dissipation.",
+   "automatable": "partial",
+   "priority": "should",
+   "sources": [
+    {
+     "name": "TI SNVA419C (AN-2020) §3.1 Rule 1, §3.3 Rule 3, p5-7",
+     "url": "https://www.ti.com/lit/pdf/snva419"
+    },
+    {
+     "name": "TI SNVA183B (AN-1520) Table 2, p6",
+     "url": "https://www.ti.com/lit/pdf/snva183"
+    }
+   ]
+  },
+  {
+   "id": "L01",
+   "group": "Signal integrity",
+   "rule": "Critical length: when a trace must be treated as a transmission line",
+   "threshold": "L_crit = RT/(6*t_pd), t_pd = 5.6 ps/mm (field solver, 0.2 mm microstrip, h 1.53 mm, er 4.5; TI SCAA082A Table 2 gives 5.82 ps/mm for 0.5 mm on 1.5 mm). RT 0.5 ns: 15 mm; 1 ns: 30 mm; 2 ns: 59 mm; 3 ns: 89 mm; 5 ns: 148 mm; 10 ns: 296 mm; I2C Fm min fall 12 ns: 355 mm; USB-C CC 300 ns: 8.9 m. good: length <= L_crit at an assumed 2 ns ESP32-S3 edge (59 mm) or source-terminated; bad: > 118 mm unterminated (TD > RT/3 = Bogatin's lumped limit). ESP32-S3 edge rate is NOT in the datasheet: 1-3 ns assumed (estimate).",
+   "check": "For each net in FAST ∪ {LED-DATA}: sum routed track length over all branches; TD_ns = len*0.0056. Flag if len > 59 mm AND no 2-pin resistor whose one pad is on this net and the other pad's net reaches the driver pin (U2 or the LED buffer) within 5 mm. Report len, TD and L_crit.",
+   "automatable": "yes",
+   "priority": "must",
+   "sources": [
+    {
+     "name": "H. Johnson, 'Line Length' (Signal Consulting newsletter): simulate lines longer than ~1/6 of rise time; 1/10-1/3 range",
+     "url": "https://www.sigcon.com/Pubs/news/3_14.htm"
+    },
+    {
+     "name": "E. Bogatin, 'The Critical Length of a Transmission Line' (Polar Instruments): TD < RT/3 -> Len[in] < 2*RT[ns], 6 in/ns",
+     "url": "https://www.polarinstruments.com/support/cits/Critical_length.pdf"
+    },
+    {
+     "name": "TI SCAA082A High-Speed Layout Guidelines, §1.3.1 Table 2 (microstrip 0.5 mm, h 1.5 mm, er 4.6: er_eff 3.046, 581.7 ps/100 mm)",
+     "url": "https://www.ti.com/lit/pdf/scaa082"
+    }
+   ]
+  },
+  {
+   "id": "L03",
+   "group": "Signal integrity",
+   "rule": "I2C SDA and SCL do NOT need equal length (definitive answer)",
+   "threshold": "allowed |L_SCL - L_SDA| = tSU;DAT / t_pd. Sm: 250 ns -> 44 m at 5.6 ps/mm (38 m at a conservative 6.6 ps/mm); Fm: 100 ns -> 18 m (15 m). good <= 15 m (Fm-safe, conservative), bad > 37.9 m (fails even Sm). For scale: the RC rise time (~200 ns) is ~370x the propagation delay of the whole 96 mm SCL net (0.54 ns).",
+   "check": "abs(netlen('I2C_SCL') - netlen('I2C_SDA')) from the track list (already in D6 detail). Informational only: pass if < 15000 mm.",
+   "automatable": "yes",
+   "priority": "must",
+   "sources": [
+    {
+     "name": "NXP UM10204 Rev 7.0 §6.1 Table 11 p44 (tSU;DAT, tHD;DAT, tVD;DAT) and §7.5 Wiring pattern of the bus lines p54",
+     "url": "https://www.nxp.com/docs/en/user-guide/UM10204.pdf"
+    }
+   ]
+  },
+  {
+   "id": "L04",
+   "group": "Signal integrity",
+   "rule": "I2C: budget bus capacitance and rise time, not length",
+   "threshold": "Cb good <= 100 pF (keeps tr <= 300 ns with 4.7 k -> Fm-ready), bad > 400 pF (UM10204 limit). Rp window at 3.3 V: Rp_min = (3.3-0.4 V)/3 mA = 967 ohm; Rp_max = tr/(0.8473*Cb) = 23.8 k (Sm) / 7.1 k (Fm) at Cb = 50 pF. Trace C = 0.062 pF/mm (0.2 mm with top pour at 0.3 mm gap) or 0.043 pF/mm (no pour).",
+   "check": "Cb = sum(len of I2C_SDA tracks)*0.062 pF/mm + 10 pF * (number of IC pads on the net) + 2 pF (ESP); same for SCL. tr = 0.8473*4700*Cb. Pass if tr <= 300 ns; fail if Cb > 400 pF. Pin capacitance of TAS/BQ parts is not specified: use the 10 pF I2C maximum.",
+   "automatable": "partial",
+   "priority": "should",
+   "sources": [
+    {
+     "name": "NXP UM10204 Rev 7.0 Table 10 p43 (Ci <= 10 pF per I/O pin) and Table 11 p44 (tr, Cb)",
+     "url": "https://www.nxp.com/docs/en/user-guide/UM10204.pdf"
+    },
+    {
+     "name": "TI SLVA689A I2C Bus Pullup Resistor Calculation, eq. 1 and 5, Table 2-1",
+     "url": "https://www.ti.com/lit/pdf/slva689"
+    },
+    {
+     "name": "Espressif ESP32-S3 Series Datasheet v2.2, Table 5-4 (CIN 2 pF)",
+     "url": "https://www.espressif.com/sites/default/files/documentation/esp32-s3_datasheet_en.pdf"
+    }
+   ]
+  },
+  {
+   "id": "L05",
+   "group": "Signal integrity",
+   "rule": "I2C lines are most susceptible at the HIGH level: keep fast aggressors away",
+   "threshold": "Edge gap from I2C to MIC-CLOCK/I2S_BCLK/LED-DATA without GND between: good >= 3.0 mm (NEXT 2.9 %), bad < 0.5 mm (NEXT > 20 %). With stitched top GND strip: >= 1.0 mm (1.2 %). To SW nodes: >= 5 mm. UM10204 §7.5: runs > 10 cm -> SDA-VSS-SCL unless a GND layer exists. Fm devices have a 50 ns spike filter (tSP); Sm devices are not required to.",
+   "check": "Add I2C_SDA/I2C_SCL to the D4 victim set. For each I2C track sample point: nearest same-layer track/fill of {MIC-CLOCK, I2S_BCLK, LED-DATA} -> flag if gap < 3.0 mm and the straight segment between the two closest points does not intersect a GND copper polygon; flag if gap < 1.0 mm regardless; SW nodes: flag if < 5 mm.",
+   "automatable": "yes",
+   "priority": "should",
+   "sources": [
+    {
+     "name": "NXP UM10204 Rev 7.0 §7.5 Wiring pattern of the bus lines p54; Table 10 tSP p43",
+     "url": "https://www.nxp.com/docs/en/user-guide/UM10204.pdf"
+    }
+   ]
+  },
+  {
+   "id": "L07",
+   "group": "Signal integrity",
+   "rule": "Source series termination on long fast nets: R_out + Rs ≈ loaded Z0, resistor at the driver",
+   "threshold": "Resistor-to-driver-pin distance: good <= 5 mm (stub TD 28 ps << RT/10), bad > 15 mm. Computed: ESP32-S3 R_out ~17 ohm at drive 3 (IOH 40 mA @ VOH>=2.64 V; IOL 28 mA @ 0.495 V) -> ~33-35 ohm at the default 20 mA (estimate, linear scaling). 0.2 mm trace Z0 = 132 ohm (no top pour) / 85 ohm (top pour, 0.3 mm gap). Loaded Z: MIC-CLOCK (4 x 15 pF over ~190 mm) 35-46 ohm, TD 2.5-3.1 ns; BCLK 60 mm branch + 5 pF ~56 ohm. Rs 22-33 ohm -> R_out+Rs 55-68 ohm = 1.0-1.6 x Z_loaded (slightly over-damped, monotonic); MIC-CLOCK 10-90 % edge ~9-10 ns (estimate).",
+   "check": "For each FAST net longer than 59 mm: find a 2-pin R (designator R*) with one pad on the ESP-side net that touches a U2 pad; distance(R pad, U2 pad) along copper or straight-line <= 5 mm -> pass; > 15 mm -> fail. For LED-DATA the driver is the buffer IC output pin.",
+   "automatable": "yes",
+   "priority": "must",
+   "sources": [
+    {
+     "name": "Espressif ESP32-S3 Series Datasheet v2.2, Table 5-4 (IOH/IOL at PAD_DRIVER=3) and pin-overview note 5 (default drive 20 mA)",
+     "url": "https://www.espressif.com/sites/default/files/documentation/esp32-s3_datasheet_en.pdf"
+    },
+    {
+     "name": "TDK InvenSense ICS-41350 DS-000047 rev 1.1 p15: source termination on the codec clock output, matched to the CLK trace Z0, for long connections (local copy)",
+     "url": "https://www.farnell.com/datasheets/2632668.pdf"
+    },
+    {
+     "name": "TI SCAA082A §1.3.2 (reflections, series termination)",
+     "url": "https://www.ti.com/lit/pdf/scaa082"
+    }
+   ]
+  },
+  {
+   "id": "L08",
+   "group": "Signal integrity",
+   "rule": "90-degree corners are not a signal-integrity problem on this board (myth)",
+   "threshold": "Excess C ~ 1.7 fF/mil x w (Bogatin) -> 0.2 mm (7.9 mil): 13 fF; 20 mil line transparent below ~25 GHz; 5 mil below ~70 GHz. Johnson: 8 mil 50 ohm line: 12 fF, ~1 ps delay, 0.3 % reflection with a 100 ps edge. Ours: rho ~ Z0*C/(2*RT) = 130*13 fF/(2*1 ns) = 0.09 %. Note TI SCAA082A §2.5 still says avoid right angles (conventional rule, no numbers).",
+   "check": "Already measured by G3 (angle families) and C6 (acute < 90 deg). No SI penalty for exact 90 deg corners; keep C6 for acid traps only.",
+   "automatable": "yes",
+   "priority": "nice",
+   "sources": [
+    {
+     "name": "E. Bogatin, 'Should You Worry About 90 Degree Bends in Circuit Board Traces?', Signal Integrity Journal, 2021-04-13",
+     "url": "https://signalintegrityjournal.com/articles/2104-should-you-worry-about-90-degree"
+    },
+    {
+     "name": "H. Johnson, 'Who's Afraid of the Big, Bad Bend?', EDN, May 2000",
+     "url": "https://www.sigcon.com/Pubs/edn/bigbadbend.htm"
+    },
+    {
+     "name": "TI SCAA082A §2.5 (conventional advice: avoid right-angle bends)",
+     "url": "https://www.ti.com/lit/pdf/scaa082"
+    }
+   ]
+  },
+  {
+   "id": "L09",
+   "group": "Signal integrity",
+   "rule": "No serpentines / meanders on slow buses",
+   "threshold": "Detour ratio (routed length / straight pin-to-pin distance) for I2C, I2S, PDM, LED-DATA nets: good <= 1.3, bad > 1.8; >= 3 consecutive U-turns in one net = serpentine -> flag. Adjacent meander runs couple like parallel lines (NEXT 27 % at 0.2 mm gap). TI uses serpentines only for intra-pair matching of high-speed differential pairs.",
+   "check": "Extend G7: compute routed/straight ratio for each 2-pin segment of bus nets (I2C_SDA, I2C_SCL, I2S_*, MIC-CLOCK, PDM_DATA*, LED-DATA); report max; detect serpentine as >= 3 direction reversals (> 150 deg cumulative turn) within 10 mm.",
+   "automatable": "yes",
+   "priority": "should",
+   "sources": [
+    {
+     "name": "TI SPRAAR7J §2.3 High-Speed Signal Trace Length Matching (serpentine for differential intra-pair only)",
+     "url": "https://www.ti.com/lit/pdf/spraar7"
+    },
+    {
+     "name": "H. Johnson, 'Who's Afraid of the Big, Bad Bend?' (serpentine delay structures)",
+     "url": "https://www.sigcon.com/Pubs/edn/bigbadbend.htm"
+    }
+   ]
+  },
+  {
+   "id": "L10",
+   "group": "Signal integrity",
+   "rule": "Controlled impedance is neither practical nor needed on the reference 2-layer 1.6 mm board (numbers)",
+   "threshold": "Field solver (er 4.5, h 1.53 mm, 35 um copper, no solder mask): microstrip 50 ohm -> w 2.80 mm (er_eff 3.33, 6.09 ps/mm); 0.2 mm trace -> 132 ohm (no top pour), 74 / 85 / 100 ohm with top GND pour at 0.2 / 0.3 / 0.5 mm gap; CPWG 50 ohm -> w 0.80 mm with 0.20 mm gap (er_eff 2.60); edge-coupled 90 ohm differential -> w ~0.62 mm with 0.20 mm gap (91 ohm at 0.60 mm). Solder mask lowers Z by a few ohm (not modelled). Validation: SCAA082A Table 2 er_eff 3.046 vs solver 3.050; TI quotes 105 ohm, solver 104 ohm.",
+   "check": "Informational. A script could verify that no net is tagged impedance-controlled in the fab notes; otherwise none.",
+   "automatable": "no",
+   "priority": "nice",
+   "sources": [
+    {
+     "name": "TI SCAA082A §1.3.1 Table 2 and §1.3.2 (Z0 105 ohm example)",
+     "url": "https://www.ti.com/lit/pdf/scaa082"
+    }
+   ]
+  },
+  {
+   "id": "L11",
+   "group": "Signal integrity",
+   "rule": "RF: the -1U module carries its own U.FL, so there is no RF trace on the reference PCB; future on-board RF = CPWG 50 ohm with via fence",
+   "threshold": "Future on-board RF only: via-fence pitch good <= lambda/20 = 3.8 mm, bad > lambda/10 = 7.6 mm (lambda_eff at 2.45 GHz with er_eff 2.6 = 76 mm; the lambda/20 fence rule is common practice, unverified). Espressif: 50 ohm, dense GND vias, no vias in the RF trace, 135 deg bends or arcs, nothing under the IPEX/U.FL, >= 15 mm clearance around the antenna.",
+   "check": "Define the coax route as a polyline keep-out (manual input); flag any SW-node copper, inductor bbox or LED within 10 mm of it. Fence pitch check only applies if an RF net exists.",
+   "automatable": "partial",
+   "priority": "nice",
+   "sources": [
+    {
+     "name": "Espressif ESP32-S3-WROOM-1/1U datasheet (block diagram: 40 MHz crystal and external antenna connector inside the module)",
+     "url": "https://www.espressif.com/sites/default/files/documentation/esp32-s3-wroom-1_wroom-1u_datasheet_en.pdf"
+    },
+    {
+     "name": "Espressif ESP32-S3 Hardware Design Guidelines, PCB Layout Design: RF and General Principles",
+     "url": "https://docs.espressif.com/projects/esp-hardware-design-guidelines/en/latest/esp32s3/pcb-layout-design.html"
+    }
+   ]
+  },
+  {
+   "id": "L12",
+   "group": "Signal integrity",
+   "rule": "USB 2.0 D+/D-: unused on the reference boards; if ever used: 90 ohm ±10 %, intra-pair skew <= 1.27 mm",
+   "threshold": "TI SPRAAR7J Table A-1: skew <= 50 mil, Zdiff 81-99 ohm, Zcm 40.5-49.5 ohm, <= 4 vias, 0 stubs, 0 test points, >= 50 mil to clocks, >= 30 mil to other signals. Espressif: 90 ohm ±10 %. Physics: 1.27 mm = 7.2 ps = 0.009 % of an FS bit (83.3 ns) and 0.34 % of an HS bit (2083 ps): the limit comes from HS. HS edges ~0.5 ns -> L_crit 15 mm -> impedance control is mandatory only for HS. good <= 0.5 mm (the reference target), bad > 1.27 mm (TI limit).",
+   "check": "",
+   "automatable": "yes",
+   "priority": "nice",
+   "sources": [
+    {
+     "name": "TI SPRAAR7J Table A-1 p16, §3.1-3.2",
+     "url": "https://www.ti.com/lit/pdf/spraar7"
+    },
+    {
+     "name": "Espressif ESP32-S3 HW Design Guidelines, PCB Layout Design: USB (90 ohm ±10 %, parallel, equal length)",
+     "url": "https://docs.espressif.com/projects/esp-hardware-design-guidelines/en/latest/esp32s3/pcb-layout-design.html"
+    }
+   ]
+  },
+  {
+   "id": "L15",
+   "group": "Signal integrity",
+   "rule": "Fast nets at least 2.3 mm (90 mil) from the edge of their GND reference and from the board edge",
+   "threshold": "TI SPRAAR7J §3.2: route high-speed signals >= 90 mil from the reference-plane edge and >= 1.5 W from plane voids. With h = 1.53 mm, 2.3 mm ~ 1.5 h. good >= 2.3 mm, bad < 1.0 mm.",
+   "check": "Sample FAST tracks every 0.2 mm: distance to board outline >= 2.3 mm; distance to the boundary of the GND copper on the opposite layer >= 2.3 mm unless the point is outside GND (already counted by D1).",
+   "automatable": "yes",
+   "priority": "should",
+   "sources": [
+    {
+     "name": "TI SPRAAR7J §3.2 High-Speed Differential Signal Rules p9",
+     "url": "https://www.ti.com/lit/pdf/spraar7"
+    }
+   ]
+  },
+  {
+   "id": "N01",
+   "group": "Analog, clock & mic",
+   "rule": "Crosstalk on a 2-layer 1.6 mm board is set by spacing/height (s/h), not spacing/width (computed table)",
+   "threshold": "Field solver NEXT coefficient Kb (saturated) for two 0.2 mm traces over 1.53 mm FR4, no top copper: gap 0.2 mm 26.6 %; 0.4 mm (3W c-c) 20.6 %; 0.6 mm 16.7 %; 1.0 mm 11.6 %; 1.5 mm 7.8 %; 2.0 mm 5.5 %; 3.0 mm 2.9 %; 5.0 mm 1.0 %; 8.0 mm 0.3 %. Mutual C: 0.029 pF/mm at 0.2 mm, 0.0016 pF/mm at 3 mm. Real NEXT = Kb x min(1, 2*TD/RT) (100 mm, 2 ns edge -> 0.56 Kb). FEXT ~0.18 ps/mm x len / RT (0.9 % for 100 mm at 2 ns). good gap >= 3.0 mm (no GND between), bad < 0.6 mm.",
+   "check": "Replace D4's 0.5 mm test: for each victim track sample point, find the nearest same-layer aggressor copper; if gap < 3.0 mm, test whether the segment joining the two closest points intersects GND copper on that layer; count length only when it does not. Count gaps < 0.6 mm always.",
+   "automatable": "yes",
+   "priority": "must",
+   "sources": [
+    {
+     "name": "H. Johnson, 'Mitigating Crosstalk': when S exceeds H crosstalk falls roughly quadratically",
+     "url": "https://sigcon.com/Pubs/news/6_01.htm"
+    },
+    {
+     "name": "H. Johnson, 'Guard Traces': crosstalk scales with height squared over separation squared",
+     "url": "https://www.sigcon.com/Pubs/news/15_02.htm"
+    }
+   ]
+  },
+  {
+   "id": "N02",
+   "group": "Analog, clock & mic",
+   "rule": "A stitched top-layer GND pour strip between aggressor and victim cuts coupling about 10x",
+   "threshold": "Solver, 0.2 mm traces, top flood with 0.25 mm clearance and a GND strip between: gap 0.8 mm 1.9 %; 1.0 mm 1.2 %; 1.5 mm 0.44 %; 2.0 mm 0.20 %; 3.0 mm 0.07 %. Flood only outside (no strip between): 0.4 mm 12.8 %, 1.0 mm 6.2 %. A strip fits only if gap >= 2 x clearance + 0.3 mm = 0.8 mm. Stitch pitch threshold: good <= 10 mm (lambda/20 at 1 GHz = 8.9 mm), bad > 25 mm (lambda/20 at 350 MHz, the knee of a 1 ns edge).",
+   "check": "For each GND pour fragment lying between a FAST net and a SENS net (detected by the segment test in N01): count vias on GND inside the fragment; pass if both ends have a via and max along-strip via spacing <= 10 mm.",
+   "automatable": "yes",
+   "priority": "must",
+   "sources": [
+    {
+     "name": "H. Johnson, 'Guard Traces': on a simple two-layer board at audio frequencies a guard can reduce crosstalk by an order of magnitude or more; must be grounded at both ends",
+     "url": "https://www.sigcon.com/Pubs/news/15_02.htm"
+    }
+   ]
+  },
+  {
+   "id": "N04",
+   "group": "Analog, clock & mic",
+   "rule": "Guard traces help only when grounded at both ends and stitched; floating slivers are harmful",
+   "threshold": "Count of unconnected or single-ended GND slivers/islands within 2 mm of a FAST or SENS net: good 0, bad >= 3. Johnson: on a two-layer board at audio frequencies a grounded guard can cut crosstalk >= 10x; on boards with solid planes it adds little; must be grounded at both ends. Solver: grounded strip between at 1 mm gap = 10x (11.6 % -> 1.2 %).",
+   "check": "From C4 output (unnetted fills and pour slivers < 0.3 mm), keep those within 2 mm of FAST ∪ SENS tracks; also GND pour fragments with fewer than 2 vias and no pad connection. Count.",
+   "automatable": "yes",
+   "priority": "should",
+   "sources": [
+    {
+     "name": "H. Johnson, 'Guard Traces'",
+     "url": "https://www.sigcon.com/Pubs/news/15_02.htm"
+    }
+   ]
+  },
+  {
+   "id": "N13",
+   "group": "Analog, clock & mic",
+   "rule": "Crystals: none on the reference board (40 MHz is inside WROOM-1U; audio ICs use the BCLK PLL). Rules for future boards",
+   "threshold": "Future boards only. Espressif: crystal-to-clock-pin gap at least 2.0 mm, no vias on XTAL traces, series parts at the chip side, load caps at the crystal end, GND copper both sides, no signal under the crystal, no magnetic parts nearby. ST AN2867 §7.1: crystal close to the MCU, ground guard ring, dedicated ground plane underneath tied to the nearest MCU ground.",
+   "check": "v2: assert no footprint with designator Y* / X* exists. Future: distance(crystal bbox, chip XTAL pin) >= 2.0 mm; no tracks of other nets and no vias inside the crystal bbox; no vias on XTAL nets.",
+   "automatable": "partial",
+   "priority": "nice",
+   "sources": [
+    {
+     "name": "Espressif ESP32-S3-WROOM-1/1U datasheet, block diagram (40 MHz crystal in module)",
+     "url": "https://www.espressif.com/sites/default/files/documentation/esp32-s3-wroom-1_wroom-1u_datasheet_en.pdf"
+    },
+    {
+     "name": "Espressif ESP32-S3 HW Design Guidelines, PCB Layout Design: Crystal",
+     "url": "https://docs.espressif.com/projects/esp-hardware-design-guidelines/en/latest/esp32s3/pcb-layout-design.html"
+    },
+    {
+     "name": "ST AN2867 Rev 25 §7.1 PCB design guidelines p45",
+     "url": "https://www.st.com/resource/en/application_note/an2867-guidelines-for-oscillator-design-on-stm8afals-and-stm32-mcusmpus-stmicroelectronics.pdf"
+    }
+   ]
+  },
+  {
+   "id": "F01",
+   "group": "Assembly (DFA)",
+   "rule": "Land-pattern density level and courtyard excess (IPC-7351B)",
+   "threshold": "courtyard excess: A (Most) 0.5 / B (Nominal) 0.25 / C (Least) 0.1 mm; connectors 0.5 mm. JLC SMT accepts only IPC-7351B medium (B) or low (A) density footprints and gaps (Terms 2.1-2.2); high density (C) not supported.",
+   "check": "Build courtyard = unary_union(pad polygons, rotated body/bbox polygon).buffer(0.25) per comp (0.5 for des J*/CN*); report same-layer pairs whose courtyards intersect. Density level itself (toe/heel/side land extension) needs comparison against the IPC calculator or datasheet land pattern: manual.",
+   "automatable": "partial",
+   "priority": "must",
+   "sources": [
+    {
+     "name": "Hausherr (PCB Libraries), PCB Design Optimization Starts in the CAD Library, slides 'IPC-7351 3-Tier Library System' and 'Placement Courtyard'",
+     "url": "https://www.mikrocontroller.net/attachment/364589/PCB_Design_Optimization_Starts_in_the_CAD_Library.pdf"
+    },
+    {
+     "name": "JLCPCB Terms and Conditions of Assembly Service, sections 2.1-2.2",
+     "url": "https://jlcpcb.com/help/article/terms-and-conditions-of-jlcpcb-assembly-service"
+    }
+   ]
+  },
+  {
+   "id": "F02",
+   "group": "Assembly (DFA)",
+   "rule": "SMD component-to-component spacing by package pair (JLCPCB matrix)",
+   "threshold": "house target >= 0.4 mm bbox gap (KPI F1). JLC minimums: 0201/0402-0201/0402 0.15; 0402-0603/0805 0.18; 0603/0805 pair 0.18; any chip-1206 0.25; 1206-1206 0.35; chip-SOT 0.2; chip-SOP 0.4; chip-QFP 0.5; chip-QFN 1.0; chip-BGA 1.0; QFN-QFN/QFP/SOP/SOT 1.0; SOP-SOP 0.5; SOT-SOT 0.4; SOP-SOT 0.4 mm.",
+   "check": "Classify comps by fp name into {chip R/C/L 0201-1206, SOT/SOD, SOP/TSSOP/HTSSOP, QFN/VQFN/SON, other}. For each same-layer pair compute shapely distance between unions of pad polygons (and body bbox); compare with the JLC matrix. Whitelist decoupling pairs: chip shares a power or GND net with a QFN pin whose pad is within 1.2 mm.",
+   "automatable": "yes",
+   "priority": "must",
+   "sources": [
+    {
+     "name": "JLCPCB, Minimum Spacing Requirements for SMD Components (tables chip-chip, chip-package, package-package)",
+     "url": "https://jlcpcb.com/help/article/minimum-spacing-for-smd-components"
+    },
+    {
+     "name": "JLCPCB Terms of Assembly Service, section 2.2",
+     "url": "https://jlcpcb.com/help/article/terms-and-conditions-of-jlcpcb-assembly-service"
+    }
+   ]
+  },
+  {
+   "id": "F03",
+   "group": "Assembly (DFA)",
+   "rule": "Rework and inspection access around fine-pitch ICs and tall parts",
+   "threshold": "tall part (> 3 mm) to fine-pitch IC body: good >= 2.0 mm, bad < 0.5 mm (house estimate, no standard number). JLC: QFN to any part 1.0 mm. TI SLUA271C sec. 6: hot-gas nozzle needs a keep-out zone; sec. 6.4: iron must touch only the pad, never the QFN side.",
+   "check": "Tall = fp in {IND-SMD_L7.1*, CAP-SMD_BD6.3*, USB-C*, AUDIO*, WIRELM*, HDR*} or height attribute > 3 mm; fine = QFN/VQFN/HTSSOP/TSSOP. Same-layer distance between body polygons; flag < 2.0 mm.",
+   "automatable": "yes",
+   "priority": "should",
+   "sources": [
+    {
+     "name": "TI SLUA271C QFN and SON PCB Attachment, sec. 6 Rework Guidelines and 6.4 Manual Rework",
+     "url": "https://www.ti.com/lit/an/slua271b/slua271b.pdf"
+    },
+    {
+     "name": "JLCPCB Minimum Spacing for SMD Components (QFN row 1.0 mm)",
+     "url": "https://jlcpcb.com/help/article/minimum-spacing-for-smd-components"
+    },
+    {
+     "name": "2 mm tall-part clearance: house estimate",
+     "url": "https://resources.altium.com/p/dfa-guidelines-efficient-pcb-design"
+    }
+   ]
+  },
+  {
+   "id": "F04",
+   "group": "Assembly (DFA)",
+   "rule": "Component-to-board-edge distance, edge rails and tooling holes",
+   "threshold": "JLC Terms 2.3: body-to-edge >= 2.5 mm. Altium DFA: 3.2 mm (125 mil) for top-side SMD. Otherwise edge rails >= 5 mm (JLC), tooling holes 2 mm; tooling holes + rails + fiducials are required for JLC assembly (Terms 5.5); boards < 70 x 70 mm: JLC chooses rail/mouse-bite method (Terms 5.14). bad = < 1.0 mm without rails.",
+   "check": "",
+   "automatable": "yes",
+   "priority": "must",
+   "sources": [
+    {
+     "name": "JLCPCB Terms of Assembly Service, sections 2.3, 5.5, 5.14",
+     "url": "https://jlcpcb.com/help/article/terms-and-conditions-of-jlcpcb-assembly-service"
+    },
+    {
+     "name": "JLCPCB, How to add edge rails / fiducials for PCB assembly order",
+     "url": "https://jlcpcb.com/help/article/how-to-add-edge-rails-fiducials-for-pcb-assembly-order"
+    },
+    {
+     "name": "JLCPCB, Specifications for adding process edges and positioning holes",
+     "url": "https://jlcpcb.com/help/article/specifications-for-adding-process-edges-and-positioning-holes"
+    },
+    {
+     "name": "Altium, DFA Guidelines for an Efficient PCB Design (125 mil edge clearance)",
+     "url": "https://resources.altium.com/p/dfa-guidelines-efficient-pcb-design"
+    }
+   ]
+  },
+  {
+   "id": "F05",
+   "group": "Assembly (DFA)",
+   "rule": "Orientation consistency of polarized parts",
+   "threshold": "share of polarized parts whose rotation equals the block majority (ring LEDs: rotation minus polar angle): good 1.0, bad < 0.8 (house target; standards give no number). Altium: group similar parts with the same orientation, pin 1 at the same corner. JLC Terms 2.6: customer must check placement and polarity in the 2D production file.",
+   "check": "",
+   "automatable": "partial",
+   "priority": "should",
+   "sources": [
+    {
+     "name": "Altium, DFA Guidelines for an Efficient PCB Design (component grouping/orientation)",
+     "url": "https://resources.altium.com/p/dfa-guidelines-efficient-pcb-design"
+    },
+    {
+     "name": "JLCPCB Terms of Assembly Service, section 2.6",
+     "url": "https://jlcpcb.com/help/article/terms-and-conditions-of-jlcpcb-assembly-service"
+    },
+    {
+     "name": "Hausherr, 'Zero Component Orientation' slides",
+     "url": "https://www.mikrocontroller.net/attachment/364589/PCB_Design_Optimization_Starts_in_the_CAD_Library.pdf"
+    }
+   ]
+  },
+  {
+   "id": "F06",
+   "group": "Assembly (DFA)",
+   "rule": "Tombstoning: symmetric pads and thermal balance on small chips",
+   "threshold": "spoke width good <= 0.20 mm (JLC 0.10-0.20, gap 0.20-0.30, 4 spokes), bad >= 0.40 mm or solid; exception: pads > 3 A continuous use solid. A mask-defined pad on a plane exposes 25-65 % more copper than its partner (Suntron), which unbalances solder volume and heat.",
+   "check": "From s23 poured copper: for each 2-pad part (fp R/C/L/LED 0402/0603): per pad, conn_width = area(same-net copper within ring pad.buffer(0.3) minus pad.buffer(0.05)) / 0.25. Flag ratio max/min > 3. Also read rules.config.Plane['Copper Zone'].singleLayerPadModel lineWidth and flag > 0.2 mm.",
+   "automatable": "yes",
+   "priority": "should",
+   "sources": [
+    {
+     "name": "JLCPCB blog, Optimizing Thermal Relief Pads (small passives, >3 A solid)",
+     "url": "https://jlcpcb.com/blog/thermal-relief-pad-design"
+    },
+    {
+     "name": "Suntron white paper, The Low Mass Solution to 0402 Tombstoning (E. Reno, 2011), Copper Exposure / Copper Density / Solution",
+     "url": "https://www.globalspec.com/Suntron/ref/FinalTombstone0402Whitepaper.pdf"
+    }
+   ]
+  },
+  {
+   "id": "F07",
+   "group": "Assembly (DFA)",
+   "rule": "Exposed thermal pad: paste windowing and thermal vias",
+   "threshold": "paste coverage 50-70 % of the exposed pad (TI SLUA271C 4.4); 1:1 floats the part and causes opens; voids <= 50 % (x-ray); thermal via drill ~0.3 mm at ~1.0 mm pitch (3.4); window-pane web >= 0.3 mm for pads >= 4 x 4 mm (JLC stencil guide). JLC SMT builds its own stencil apertures from engineering data, not from the customer paste layer.",
+   "check": "If the dump exports paste-layer polygons: coverage = area(paste intersect pad)/area(pad) for pads > 2 mm2; else only footprint paste expansion. Vias inside an EP polygon: drill <= 0.3 mm, nearest-neighbour pitch 0.9-1.3 mm.",
+   "automatable": "partial",
+   "priority": "must",
+   "sources": [
+    {
+     "name": "TI SLUA271C QFN and SON PCB Attachment, sec. 3.4 Exposed Pad PCB Design, 4.4 Exposed-Pad Stencil Design",
+     "url": "https://www.ti.com/lit/an/slua271b/slua271b.pdf"
+    },
+    {
+     "name": "JLCPCB blog, How to Choose a Solder Paste Stencil (window-pane for large pads)",
+     "url": "https://jlcpcb.com/blog/how-to-choose-a-solder-paste-stencil"
+    },
+    {
+     "name": "JLCPCB, How Is SMT Stencil Data Prepared for JLCPCB SMT Orders",
+     "url": "https://jlcpcb.com/help/article/smt-stencil-data-prepared-for-smt-orders"
+    }
+   ]
+  },
+  {
+   "id": "F08",
+   "group": "Assembly (DFA)",
+   "rule": "Stencil thickness vs. finest aperture (area ratio)",
+   "threshold": "area ratio >= 0.66 for laser-cut stencils; 0.57-0.66 only with nickel-formed (IPC-7525 via TI SLUA271C 4.3); aspect ratio W/T > 1.5. JLC table: 0.4 mm pitch -> 0.10 mm stencil, 0.5 mm -> 0.12, 0402 -> 0.12, 0.65 mm -> 0.15.",
+   "check": "For every SMD pad (single-layer, not TP): W,L = min/max side from pin shape (RECT/OVAL) or min rotated rectangle of POLYGON; AR = W*L/(2*(W+L)*T) with T = planned stencil (0.10 mm). Report min AR per side; fail if < 0.66.",
+   "automatable": "yes",
+   "priority": "must",
+   "sources": [
+    {
+     "name": "TI SLUA271C, sec. 4.2-4.3 Solder Stencils / Lead Finger Stencil Design (area ratio 0.66, nickel 0.57, aspect 1.5)",
+     "url": "https://www.ti.com/lit/an/slua271b/slua271b.pdf"
+    },
+    {
+     "name": "JLCPCB blog, How to Choose a Solder Paste Stencil (thickness vs pitch table)",
+     "url": "https://jlcpcb.com/blog/how-to-choose-a-solder-paste-stencil"
+    }
+   ]
+  },
+  {
+   "id": "F09",
+   "group": "Assembly (DFA)",
+   "rule": "Bottom-side parts: weight per pad area for the second reflow",
+   "threshold": "lead-free: Cg/Pa <= 30 g/in2 (safety factor 2; parts fell off at >= 60 in the study); SnPb <= 40 g/in2 (Liu, Geiger, Shangguan, Materials Transactions 47(6) 2006 p.1578 and conclusion). JLC: put large components on one side and solder that side last.",
+   "check": "Pad area per comp = sum of pin polygon areas (already computed: LED 9.01 mm2, 5.1 mm switch 3.0 mm2). Needs a mass table (BOM column mass_g). Metric = max over L==2 comps of mass_g / (area_mm2/645.16).",
+   "automatable": "partial",
+   "priority": "must",
+   "sources": [
+    {
+     "name": "Liu, Geiger, Shangguan, Component Candidacy of Second Side Reflow with Lead-Free Solder, Materials Transactions 47(6) 2006, pp.1577-1583 (doi:10.2320/matertrans.47.1577)",
+     "url": "https://www.mikrocontroller.net/attachment/345860/Component_Candidacy_of_Second_Side_Reflow_with_Lead-Free_Solder.pdf"
+    },
+    {
+     "name": "JLCPCB, Reflow Soldering Principles and Precautions (double-sided)",
+     "url": "https://jlcpcb.com/help/article/reflow-soldering-principles-and-precautions"
+    }
+   ]
+  },
+  {
+   "id": "F11",
+   "group": "Assembly (DFA)",
+   "rule": "Hand double-sided assembly sequence (two solder alloys)",
+   "threshold": "margin = side-1 alloy melting point minus side-2 peak: SAC 217 - SnBi ~180 = 37 C. good >= 30 C, bad <= 0 (house estimate). JLC temperatures: low-temp paste melts ~138 C -> oven ~180 +-5 C; medium ~178 -> ~215 C; high (SAC) ~217 -> ~245 C. SnBi joints are more brittle (unverified) -> keep mechanically loaded parts on the SAC side.",
+   "check": "Process rule; not measurable on geometry. Script can list which parts end up on the second-pass side for the assembly sheet.",
+   "automatable": "no",
+   "priority": "should",
+   "sources": [
+    {
+     "name": "JLCPCB, Reflow Soldering Principles and Precautions (paste melting points and oven temperatures)",
+     "url": "https://jlcpcb.com/help/article/reflow-soldering-principles-and-precautions"
+    },
+    {
+     "name": "SnBi brittleness and 30 C margin: estimate",
+     "url": "https://jlcpcb.com/help/article/reflow-soldering-principles-and-precautions"
+    }
+   ]
+  },
+  {
+   "id": "F12",
+   "group": "Assembly (DFA)",
+   "rule": "Global and local fiducials",
+   "threshold": "global: 3 per side (min 2), Cu dia 1.0 mm, mask opening/keep-out = 2 x dia (2.0 mm), >= 3.35 mm from board edge (JLC) or 3.85 mm from panel edge; local: for pitch <= 0.5 mm, dia 0.5-1.0 mm, keep-out 1.0-2.0 mm, two diagonal per part (Advanced PCB); IPC-7351 local tiers 1.0/0.75/0.5 mm with 2.0/1.5/1.0 mm keep-out (Hausherr). JLC: fiducials required for assembly orders.",
+   "check": "Count comps with fp matching /FIDUCIAL|MARK/i per layer (or netless round pads 0.8-1.2 mm with mask opening >= 2x); check triangle area of the 3 > 100 mm2 (non-collinear) and distance to outline >= 3.35 mm. Accept 'fiducials on panel rail' as a declared flag in order notes.",
+   "automatable": "yes",
+   "priority": "should",
+   "sources": [
+    {
+     "name": "JLCPCB, How to add edge rails / fiducials for PCB assembly order",
+     "url": "https://jlcpcb.com/help/article/how-to-add-edge-rails-fiducials-for-pcb-assembly-order"
+    },
+    {
+     "name": "JLCPCB blog, Fiducial Marks in PCB and SMT Assembly",
+     "url": "https://jlcpcb.com/blog/fiducial-marks"
+    },
+    {
+     "name": "Advanced PCB, Fiducials in PCB Manufacturing (local fiducials <= 0.5 mm pitch)",
+     "url": "https://www.advancedpcb.com/en-us/resources/blog/fiducials/"
+    },
+    {
+     "name": "Hausherr, 'Local Fiducials' slide",
+     "url": "https://www.mikrocontroller.net/attachment/364589/PCB_Design_Optimization_Starts_in_the_CAD_Library.pdf"
+    }
+   ]
+  },
+  {
+   "id": "F13",
+   "group": "Assembly (DFA)",
+   "rule": "Connector courtyard and mating keep-out",
+   "threshold": "connector placement courtyard 0.5 mm (IPC-7351, Hausherr 'Placement Courtyard'); the mating envelope comes from each connector drawing (no generic number).",
+   "check": "courtyard(J*, CN*) = body polygon.buffer(0.5); flag any other same-layer comp body/pad intersecting it. The mating envelope (J2 housing footprint on the main board, plug overmold) needs a manual polygon per connector.",
+   "automatable": "partial",
+   "priority": "should",
+   "sources": [
+    {
+     "name": "Hausherr, 'Placement Courtyard' slide (connectors 0.5 mm)",
+     "url": "https://www.mikrocontroller.net/attachment/364589/PCB_Design_Optimization_Starts_in_the_CAD_Library.pdf"
+    }
+   ]
+  },
+  {
+   "id": "F15",
+   "group": "Assembly (DFA)",
+   "rule": "MLCCs away from break-off tabs and flex points",
+   "threshold": "stress ranking push-back < slit < V-groove < perforation (Kyocera AVX MLCC handling); distance from break tab good >= 5 mm, bad < 2 mm (house estimate, unverified); orient long axis parallel to the break line.",
+   "check": "Once panel tab points are defined on the outline: distance from each C* pad (0805+) and polymer cap to the nearest tab; flag < 5 mm; check long-axis angle vs outline tangent at the tab.",
+   "automatable": "partial",
+   "priority": "nice",
+   "sources": [
+    {
+     "name": "Kyocera AVX, MLCC handling: Placement of the capacitor to printed wiring board",
+     "url": "https://ele.kyocera.com/en/product/capacitor/ceramic/mlcc-handling/mounting-02"
+    },
+    {
+     "name": "5 mm tab distance: estimate",
+     "url": "https://ele.kyocera.com/en/product/capacitor/ceramic/mlcc-handling/mounting-02"
+    }
+   ]
+  },
+  {
+   "id": "T02",
+   "group": "Test (DFT)",
+   "rule": "Test-pad diameter for pogo/needle vs flying probe",
+   "threshold": "bed-of-nails: min 0.035 in (0.89 mm) bottom, 0.040 in (1.0 mm) top, preferred 0.050 in (1.27 mm), square pads +27 % target area (JJS); flying probe: min 6 mil (0.15 mm), recommended 20 mil (0.5 mm) (SEICA via Sierra); normal-probe pad 0.035 in (Evaluation Engineering 1996).",
+   "check": "For comps with des TP* (excluding wire pads) take pad shape min dimension (ELLIPSE w/h, RECT min side); flag < 1.0 mm on TOP, < 0.9 mm on BOTTOM.",
+   "automatable": "yes",
+   "priority": "should",
+   "sources": [
+    {
+     "name": "JJS Manufacturing, Design Guidelines for In-Circuit Testability (Summary items 1-3)",
+     "url": "https://www.smtnet.com/library/files/upload/Design_guidelines_for_in-circuit_testability.pdf"
+    },
+    {
+     "name": "Sierra Circuits, Design for Testing guidelines (SEICA FPT test point size)",
+     "url": "https://www.protoexpress.com/blog/design-for-testing-guidelines-pcb-manufacturing/"
+    },
+    {
+     "name": "D'Aquila, Design for Testability and the Effects on Test-Fixture Fabrication, Evaluation Engineering 1996",
+     "url": "https://www.electronicdesign.com/home/article/21199919/design-for-testability-and-the-effects-on-test-fixture-fabrication"
+    }
+   ]
+  },
+  {
+   "id": "T03",
+   "group": "Test (DFT)",
+   "rule": "Test-point pitch, component clearance and edge clearance",
+   "threshold": "pitch: preferred 2.54 mm (100 mil probes), min 1.27 mm (50 mil probes); TP centre to component body: mandatory >= 1.27 mm, preferred 2.54 mm; TP to board edge >= 3.2 mm (0.125 in) (JJS). Tall part: L = 0.29 x H + 0.7 mm, e.g. H 4 mm -> 1.86 mm (SEICA via Sierra).",
+   "check": "TP centres: pairwise distance (min); distance from TP centre to every other comp body polygon on the same layer (min, with L formula when height known); distance to outline (>= 3.2 mm).",
+   "automatable": "yes",
+   "priority": "should",
+   "sources": [
+    {
+     "name": "JJS Manufacturing, Design Guidelines for In-Circuit Testability (probe pitch table, edge and component clearance)",
+     "url": "https://www.smtnet.com/library/files/upload/Design_guidelines_for_in-circuit_testability.pdf"
+    },
+    {
+     "name": "Sierra Circuits, Design for Testing guidelines (SEICA clearance formula)",
+     "url": "https://www.protoexpress.com/blog/design-for-testing-guidelines-pcb-manufacturing/"
+    }
+   ]
+  },
+  {
+   "id": "T04",
+   "group": "Test (DFT)",
+   "rule": "Test points on one side, mask-open, not on tented vias",
+   "threshold": "share of TPs on the chosen side: good 1.0, bad < 0.8. JJS: test pads on one side only; solder resist must not cover test pads or vias; via as TP only if hole <= 0.02 in (0.5 mm); probing SMT component legs is undesirable (can mask a dry joint).",
+   "check": "TP pads: layer per board -> share on majority side; read rules.config.Expansion solderMaskExpansion testPoint*Expansion >= 0 (open) and via*Expansion (negative = tented -> vias not counted as TPs).",
+   "automatable": "yes",
+   "priority": "should",
+   "sources": [
+    {
+     "name": "JJS Manufacturing, Design Guidelines for In-Circuit Testability (Summary item 5; vias; solder resist)",
+     "url": "https://www.smtnet.com/library/files/upload/Design_guidelines_for_in-circuit_testability.pdf"
+    }
+   ]
+  },
+  {
+   "id": "T05",
+   "group": "Test (DFT)",
+   "rule": "ESP32-S3 programming and debug access cluster",
+   "threshold": "max distance between the 6 pads: good <= 10 mm, bad > 30 mm (house estimate). ESP-Prog program interface: 6 pins, 2.54 or 1.27 mm pitch, EN-VDD-TXD-GND-RXD-IO0. Espressif: UART0 is the download/log port, GPIO0 = 0 at reset selects download; keep the UART download interface because RF test firmware supports only UART; retain control of strapping pins; USB download on GPIO19/20 is also possible.",
+   "check": "Nets {ESP_EN, 3V3, TX, GND, RX, IO0}: find a TP pad on each (main board); metric = max pairwise distance among the six pad centres; fail if any net has no TP.",
+   "automatable": "yes",
+   "priority": "must",
+   "sources": [
+    {
+     "name": "Espressif ESP32-S3 HW Design Guidelines, Schematic Checklist (Strapping pins, UART, USB)",
+     "url": "https://docs.espressif.com/projects/esp-hardware-design-guidelines/en/latest/esp32s3/schematic-checklist.html"
+    },
+    {
+     "name": "Espressif ESP32-S3 HW Design Guidelines, Download Guidelines (retain UART: RF test firmware)",
+     "url": "https://docs.espressif.com/projects/esp-hardware-design-guidelines/en/latest/esp32s3/download-guidelines.html"
+    },
+    {
+     "name": "Espressif ESP-Prog User Guide, Program interface pinout",
+     "url": "https://docs.espressif.com/projects/esp-dev-kits/en/latest/other/esp-prog/user_guide.html"
+    }
+   ]
+  },
+  {
+   "id": "T06",
+   "group": "Test (DFT)",
+   "rule": "Ground pad next to every rail test point (scope ground spring)",
+   "threshold": "GND pad <= 5 mm from each rail TP (house estimate). Long ground lead adds inductance and ringing (R&S); alligator ground lead > 200 nH vs ground spring 10-20 nH (Teledyne LeCroy, unverified); TI: tip-and-barrel at the output capacitor for ripple.",
+   "check": "For each TP on a power net: distance to the nearest GND TP pad (or exposed GND pad) on the same layer; share with distance <= 5 mm.",
+   "automatable": "yes",
+   "priority": "should",
+   "sources": [
+    {
+     "name": "Rohde & Schwarz, 8 Best Practices for Oscilloscope Probing (2: shortest ground lead)",
+     "url": "https://scdn.rohde-schwarz.com/ur/pws/dl_downloads/dl_common_library/dl_brochures_and_datasheets/pdf_1/RSAP-8_Best_Practices_for_Oscilloscope_Probing_Cheat_Sheet.pdf"
+    },
+    {
+     "name": "Teledyne LeCroy, Passive probe ground lead effects (200 nH vs 10-20 nH)",
+     "url": "https://www.teledynelecroy.com/doc/passive-probe-ground-lead-effects"
+    },
+    {
+     "name": "TI SSZTB25, How to Measure Ripple for Better Design Outcomes",
+     "url": "https://www.ti.com/lit/pdf/ssztb25"
+    }
+   ]
+  },
+  {
+   "id": "T07",
+   "group": "Test (DFT)",
+   "rule": "Probe fast buses at existing series-resistor pads, not with stub TPs",
+   "threshold": "qualitative; matches PCB_RULES sec. 1 (no TPs on I2S/LED-DATA/CHG_INT/AMP_FAULT). For production ICT, probing component legs is discouraged (JJS); this rule is for lab debug only.",
+   "check": "For nets I2S_*, MIC-CLOCK, PDM_DATA*, LED-DATA: verify no TP comp is attached; verify at least one 2-pin series part exists on the net and lies on an accessible layer.",
+   "automatable": "partial",
+   "priority": "nice",
+   "sources": [
+    {
+     "name": "JJS Manufacturing, Design Guidelines for In-Circuit Testability (probing component legs)",
+     "url": "https://www.smtnet.com/library/files/upload/Design_guidelines_for_in-circuit_testability.pdf"
+    }
+   ]
+  },
+  {
+   "id": "K01",
+   "group": "Silkscreen",
+   "rule": "Silkscreen line width",
+   "threshold": "JLC: >= 0.15 mm (thinner is unidentifiable), recommended >= 0.20 mm; high-precision upgrade 0.10 mm. IPC-7351 3-tier outline widths 0.10/0.12/0.15 mm (Hausherr). bad = < 0.15 mm.",
+   "check": "Enable EasyEDA DRC 'Silkscreen Line Width' = 0.15 mm (rules.config['Silkscreen Analysis']); or extend s3_dump.js to export silk primitives (layers 3/4, incl. footprint-internal) and check stroke width.",
+   "automatable": "yes",
+   "priority": "must",
+   "sources": [
+    {
+     "name": "JLCPCB PCB Capabilities, Legend table",
+     "url": "https://jlcpcb.com/capabilities/pcb-capabilities"
+    },
+    {
+     "name": "JLCPCB blog, Technical Guidance: Character Design Specifications",
+     "url": "https://jlcpcb.com/blog/character-design-specifications"
+    },
+    {
+     "name": "Hausherr, '3-Tier Silkscreen Outlines' slide",
+     "url": "https://www.mikrocontroller.net/attachment/364589/PCB_Design_Optimization_Starts_in_the_CAD_Library.pdf"
+    }
+   ]
+  },
+  {
+   "id": "K02",
+   "group": "Silkscreen",
+   "rule": "Silkscreen text height and stroke ratio",
+   "threshold": "JLC standard: height >= 1.0 mm (40 mil), stroke >= 0.15 mm, ratio 1:6 (limit ~1:5-1:6); recommended 1.0-1.2 mm (>= 1.2 for quick legibility); hollow text >= 1.5 mm with stroke >= 0.20; high-precision 0.8 mm / 0.10 mm. IPC ref-des tiers 1.0/1.2/1.5 mm. bad = < 1.0 mm.",
+   "check": "Needs s3_dump.js extension exporting text primitives (height, stroke) on silk layers; flag height < 1.0 or stroke/height < 1/7.",
+   "automatable": "partial",
+   "priority": "must",
+   "sources": [
+    {
+     "name": "JLCPCB PCB Capabilities, Legend table",
+     "url": "https://jlcpcb.com/capabilities/pcb-capabilities"
+    },
+    {
+     "name": "JLCPCB blog, Technical Guidance: Character Design Specifications",
+     "url": "https://jlcpcb.com/blog/character-design-specifications"
+    }
+   ]
+  },
+  {
+   "id": "K03",
+   "group": "Silkscreen",
+   "rule": "Silkscreen clearance to pads and mask openings",
+   "threshold": "JLC: >= 0.15 mm from solder-mask openings, >= 0.25 mm recommended; overlapping silk is removed at CAM by default; silk on exposed copper removed. IPC/Hausherr: silk outlines inside courtyard, never under the component, pin-1 marking visible. bad = < 0.15 mm.",
+   "check": "Enable EasyEDA DRC 'Silkscreen to Pad' = 0.15 mm; or with exported silk primitives: shapely distance from each silk stroke polygon to pad.buffer(mask expansion 0.05); count < 0.15 mm.",
+   "automatable": "yes",
+   "priority": "must",
+   "sources": [
+    {
+     "name": "JLCPCB PCB Capabilities, Legend table (pad to silkscreen 0.15 mm)",
+     "url": "https://jlcpcb.com/capabilities/pcb-capabilities"
+    },
+    {
+     "name": "JLCPCB blog, Technical Guidance: Character Design Specifications (removal on overlap)",
+     "url": "https://jlcpcb.com/blog/character-design-specifications"
+    },
+    {
+     "name": "Hausherr, 'Silkscreen & Assembly Outlines' slide",
+     "url": "https://www.mikrocontroller.net/attachment/364589/PCB_Design_Optimization_Starts_in_the_CAD_Library.pdf"
+    }
+   ]
+  },
+  {
+   "id": "K04",
+   "group": "Silkscreen",
+   "rule": "Pin-1 and polarity marks visible after placement",
+   "threshold": "qualitative: every polarized footprint has a silk polarity mark outside the body (Hausherr; Altium). JLC: polarity/footprint mismatch is the most common cause of LED failure after assembly.",
+   "check": "With exported footprint silk: for polarized comps (D*, LED*, U*, polymer C, J*) verify at least one silk primitive lies outside the body polygon and within 1.5 mm of pin 1 / cathode pad.",
+   "automatable": "partial",
+   "priority": "must",
+   "sources": [
+    {
+     "name": "Hausherr, 'Silkscreen & Assembly Outlines' (pin-1 visible after assembly)",
+     "url": "https://www.mikrocontroller.net/attachment/364589/PCB_Design_Optimization_Starts_in_the_CAD_Library.pdf"
+    },
+    {
+     "name": "Altium, DFA Guidelines (polarity marking visible after placement)",
+     "url": "https://resources.altium.com/p/dfa-guidelines-efficient-pcb-design"
+    },
+    {
+     "name": "JLCPCB, PCBA LED Not Working After Soldering (polarity mismatch)",
+     "url": "https://jlcpcb.com/help/article/how-to-prevent-pcba-led-failure-after-soldering"
+    }
+   ]
+  },
+  {
+   "id": "K05",
+   "group": "Silkscreen",
+   "rule": "Reference-designator placement and legibility",
+   "threshold": "share of printed refdes that do not overlap pads, vias, bodies or other silk: good 1.0, bad < 0.9 (house target). IPC 3-tier refdes height 1.0/1.2/1.5 mm, stroke ~10 % of height; relocate refdes outside the body after placement (Hausherr).",
+   "check": "Needs exported refdes text boxes: rotation in {0, 90, 180, 270}; bbox not intersecting pads (+0.15 mm), via openings or other silk text; height >= 1.0 mm.",
+   "automatable": "partial",
+   "priority": "should",
+   "sources": [
+    {
+     "name": "Hausherr, 'Silkscreen Reference Designators' slide",
+     "url": "https://www.mikrocontroller.net/attachment/364589/PCB_Design_Optimization_Starts_in_the_CAD_Library.pdf"
+    },
+    {
+     "name": "JLCPCB blog, Technical Guidance: Character Design Specifications",
+     "url": "https://jlcpcb.com/blog/character-design-specifications"
+    }
+   ]
+  },
+  {
+   "id": "K06",
+   "group": "Silkscreen",
+   "rule": "Net labels at wire pads, connectors and test points",
+   "threshold": "qualitative; text per K02 (>= 1.0 mm) and K03 clearance. Polarity markings must be visible after placement (Altium).",
+   "check": "With exported silk text: for each wire-pad/TP comp, a text whose string matches its net (normalized) lies within 3 mm of the pad centre on the same side.",
+   "automatable": "partial",
+   "priority": "should",
+   "sources": [
+    {
+     "name": "Altium, DFA Guidelines (polarity marking)",
+     "url": "https://resources.altium.com/p/dfa-guidelines-efficient-pcb-design"
+    }
+   ]
+  },
+  {
+   "id": "K07",
+   "group": "Silkscreen",
+   "rule": "Board identification, revision and serial-barcode area",
+   "threshold": "JLC marking: 2D barcode 5x5 / 8x8 / 10x10 mm, number-only 2x10 mm; needs 'Specify Position' and a matching solid silk square; no mark by default; order-number placeholder JLCJLCJLCJLC discontinued since May 2026.",
+   "check": "",
+   "automatable": "partial",
+   "priority": "should",
+   "sources": [
+    {
+     "name": "JLCPCB, How to mark on PCB (2D barcode / serial number)",
+     "url": "https://jlcpcb.com/help/article/How-to-mark-on-PCB"
+    },
+    {
+     "name": "Directive 2014/53/EU (RED), Article 10(6)",
+     "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32014L0053"
+    }
+   ]
+  },
+  {
+   "id": "K08",
+   "group": "Silkscreen",
+   "rule": "Regulatory marks belong on the product label, not the PCB",
+   "threshold": "RED 2014/53/EU Art. 20(1): CE affixed visibly, legibly and indelibly to the radio equipment or its data plate, and to the packaging; Art. 19(2): height may be < 5 mm for radio equipment if visible and legible; Art. 10(6): type/batch/serial on the equipment, else on packaging or accompanying document.",
+   "check": "Enclosure/label rule; outside the PCB geometry dump.",
+   "automatable": "no",
+   "priority": "nice",
+   "sources": [
+    {
+     "name": "Directive 2014/53/EU (RED), Articles 10(6), 19, 20",
+     "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32014L0053"
+    }
+   ]
+  }
+ ]
+}
