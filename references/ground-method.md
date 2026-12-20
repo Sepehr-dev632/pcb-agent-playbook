@@ -11,6 +11,7 @@ The most repeated instruction in the whole project. An agent left alone treats G
 5. **Then add one GND via** (stub ≤ 0.5 mm) only where an outer-layer GND pad is still unconnected.
 6. **Stitching vias only where they earn their place:** high-current return paths, around RF / antenna edges, along board edges at λ/20 spacing if EMC needs it.
 7. **Analog ground** that must stay a star net stays a tracked star, not a pour.
+8. **Teardrops are the very last step,** after the final pour and the GND fix-up vias. Teardrops added earlier get in the way of later track moves and re-pours, and the next edit has to remove them again.
 
 ## Gates
 

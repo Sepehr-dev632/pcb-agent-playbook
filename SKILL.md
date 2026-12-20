@@ -31,7 +31,7 @@ If a gate fails: restore the backup, report, stop.
 - Human edits = baseline. Never revert them. Only exception: a confirmed short → fix and report.
 - Never run "update PCB from schematic" on a board with PCB-only parts.
 - Never move locked parts.
-- Ground: no GND tracks or vias while routing; pour last; one via per still-floating GND pad. → `references/ground-method.md`
+- Ground: no GND tracks or vias while routing; pour last; one via per still-floating GND pad (or a short stub track) only after the pour. Teardrops after everything else. → `references/ground-method.md`
 - Routing: 0/45/90° or arcs, one width per route, enter pad centres, detour ≤ 1.6×, inner layers first, no via chains, no cut fills. → `references/routing-rules.md`
 - Placement: compact blocks, caps at pins, hot loops per datasheet, body gaps, side height rule. → `references/placement-rules.md`
 - Judge with the KPI, never with your eye. → `references/kpi-scoring.md`
