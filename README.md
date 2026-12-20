@@ -52,3 +52,5 @@ For other agents: point them at `SKILL.md`, or paste `templates/AGENTS.md` into 
 Docs CC BY 4.0, scripts MIT. See [`LICENSE`](LICENSE).
 
 More notes: [notes-from-the-bench](https://github.com/Sepehr-dev632/notes-from-the-bench).
+
+Author: Sepehr Ramezani · [LinkedIn](https://www.linkedin.com/in/sepehr-ramezanidev632) · [Hackaday.io](https://hackaday.io/Sepehr-dev632)
