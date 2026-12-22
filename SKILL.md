@@ -22,7 +22,7 @@ A higher rank always wins. A repair of rank 2 is right even when it lowers the s
 
 ## Order of layout work
 
-1. Placement: fixed parts, then hot loops, then blocks along the power flow. → `references/placement-rules.md`
+1. Placement: fixed parts, then hot loops, then blocks along the power flow. → `references/placement-rules.md`. New layout or many moves: work offline and get the pictures approved before any write. → `references/placement-first-method.md`
 2. **Sense and Kelvin nets**, with a no-pour patch around them. → `references/power-and-sense.md`
 3. **Power paths** as copper areas, with their vias. Signals go around them later.
 4. Fast nets (clocks, USB, buses) over unbroken ground.

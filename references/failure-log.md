@@ -29,3 +29,7 @@ Read this before your first write. Every line is a real incident from an agent w
 | 23 | Vias lost their net after a bulk rewrite | rewrite dropped the net field | compare the nets of rewritten objects |
 | 24 | Agent expected an undo; the write was already saved | API writes go straight to the file | file backup before every batch |
 | 25 | Ground plane went from 3 to 6 pieces with no routing change | pour clearance was raised by 0.1 mm | count plane pieces before and after every pour change |
+| 26 | Placement written into the CAD before the owner saw the preview; a second write followed after the hold order | the order waited in the queue of a busy agent | stop the agent first, then send; no write without approval of the exact file |
+| 27 | Rule script reported 0, power FETs stood too close to their neighbours | FETs were missing in the IC list | the script flags every many-pad part that is not classified |
+| 28 | Power path reported at less than half its real resistance | measured to a sense pin on the same net | name the pin by function, not only by net |
+| 29 | Trial router called a fine-pitch IC unroutable | the part sat half a cell beside the grid | check grid alignment before changing the placement |
