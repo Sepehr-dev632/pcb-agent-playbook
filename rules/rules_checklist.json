@@ -341,7 +341,7 @@
    "group": "Spacing & edge",
    "rule": "Safety creepage/clearance for ≤ 60 V circuits (IEC 62368-1 ES1)",
    "threshold": "good ≤ 60 V DC (ES1: no creepage table), bad > 60 V (IEC 62368-1 basic-insulation tables apply). Functional insulation may be short-circuited in single-fault tests (Annex B).",
-   "check": "Assert max net voltage ≤ 60 V from the net-voltage map; list high-energy net pairs (PACK+/VSYS/VBUS vs GND) for the fault-test review.",
+   "check": "Assert max net voltage ≤ 60 V from the net-voltage map; list high-energy net pairs (battery, system and input rails vs GND) for the fault-test review.",
    "automatable": "partial",
    "priority": "nice",
    "sources": [
@@ -401,7 +401,7 @@
    "id": "S06",
    "group": "Spacing & edge",
    "rule": "Mounting-hole / screw-head keep-out",
-   "threshold": "Items in keep-out circle (Ø8 mm in kpi E1): good 0, bad ≥ 3. Head Ø of M2.5/M3 pan head ≈ 5-6 mm (unverified; take from the screw datasheet).",
+   "threshold": "Items in keep-out circle (Ø8 mm): good 0, bad ≥ 3. Head Ø of M2.5/M3 pan head ≈ 5-6 mm (unverified; take from the screw datasheet).",
    "check": "",
    "automatable": "yes",
    "priority": "should",
@@ -431,8 +431,8 @@
    "id": "S08",
    "group": "Spacing & edge",
    "rule": "Spacing of high-dV/dt nodes from sensitive nets",
-   "threshold": "good ≥ 2.0 mm (or GND copper in between), bad < 0.5 mm (kpi D4 threshold). Doubling S (S > H) cuts crosstalk to ~1/4.",
-   "check": "Extend kpi D4: parallel adjacency between aggressor and victim nets; a gap < 2 mm counts unless GND copper lies between on the same layer.",
+   "threshold": "good ≥ 2.0 mm (or GND copper in between), bad < 0.5 mm (common scoring limit). Doubling S (S > H) cuts crosstalk to ~1/4.",
+   "check": "Parallel adjacency between aggressor and victim nets; a gap < 2 mm counts unless GND copper lies between on the same layer.",
    "automatable": "yes",
    "priority": "should",
    "sources": [
@@ -465,7 +465,7 @@
    "id": "M02",
    "group": "DFM",
    "rule": "Acid traps (acute copper angles)",
-   "threshold": "Count of acute (< 90°) copper angles: good 0, bad ≥ 15 (kpi C6).",
+   "threshold": "Count of acute (< 90°) copper angles: good 0, bad ≥ 15.",
    "check": "",
    "automatable": "yes",
    "priority": "should",
@@ -664,7 +664,7 @@
    "group": "Ground & return path",
    "rule": "Longest slot/hole in BOTTOM GND <= lambda/20 at 1 GHz (about 7 mm)",
    "threshold": "good <= 7.2 mm, bad > 14.5 mm (lambda/20 and lambda/10 at 1 GHz in FR4, er 4.3: lambda = 144.6 mm); at 2.45 GHz: 3.0 / 5.9 mm",
-   "check": "Union all GND/AGND copper on layer 2 inside the board circle (minus a 0.3 mm edge band); take interior holes and edge notches; for each, minimum_rotated_rectangle long side; report holes > 7.2 mm with centroid; skip NPTH/mic-port holes < 3 mm and the AGND island border.",
+   "check": "Union all GND/AGND copper on layer 2 inside the board outline (minus a 0.3 mm edge band); take interior holes and edge notches; for each, minimum_rotated_rectangle long side; report holes > 7.2 mm with centroid; skip unplated holes < 3 mm and declared island borders.",
    "automatable": "yes",
    "priority": "should",
    "sources": [
@@ -729,7 +729,7 @@
    "group": "Ground & return path",
    "rule": "No floating copper: every island tied to a net; GND islands need at least one via",
    "threshold": "good = 0 floating islands, bad >= 1",
-   "check": "Fills with empty net = island. For every GND pour fragment on each layer: if it has no via, no pad and no link except spokes < 0.3 mm, it is floating. Exclude the U17 DRAIN island.",
+   "check": "Fills with empty net = island. For every GND pour fragment on each layer: if it has no via, no pad and no link except spokes < 0.3 mm, it is floating. Exclude islands a data sheet asks for.",
    "automatable": "yes",
    "priority": "must",
    "sources": [
@@ -742,9 +742,9 @@
   {
    "id": "G08",
    "group": "Ground & return path",
-   "rule": "Dense GND stitching around the ESP32 module and connectors (<= 6 mm pitch)",
+   "rule": "Dense GND stitching around the radio module and connectors (<= 6 mm pitch)",
    "threshold": "good: largest gap between consecutive GND vias along a ring 3 mm outside the part <= 6.0 mm; bad > 10 mm",
-   "check": "Ring = U2 bbox buffered 3 mm (J1, J2, USB-C and jack bboxes buffered 2 mm); collect GND vias within 1.5 mm of the ring, project to ring arc length, report the largest gap between consecutive vias (skip ring parts outside the board).",
+   "check": "Ring = module bbox buffered 3 mm (connector bboxes buffered 2 mm); collect GND vias within 1.5 mm of the ring, project to ring arc length, report the largest gap between consecutive vias (skip ring parts outside the board).",
    "automatable": "yes",
    "priority": "should",
    "sources": [
@@ -763,7 +763,7 @@
    "group": "Ground & return path",
    "rule": "Power and switching copper >= 2h (about 3 mm) from the board edge",
    "threshold": "good >= 3.0 mm (2h), bad < 1.0 mm",
-   "check": "For nets in the PWR set plus SW nets: min distance of track/fill/pad geometry to the board circle; list objects closer than 3 mm with length or area; flag 5V_LED ring only.",
+   "check": "For nets in the PWR set plus SW nets: min distance of track/fill/pad geometry to the board outline; list objects closer than 3 mm with length or area; flag 5V_LED ring only.",
    "automatable": "yes",
    "priority": "should",
    "sources": [
@@ -782,7 +782,7 @@
    "group": "Ground & return path",
    "rule": "Board-to-board header: >= 40 % GND pins and every sensitive or high-current pin next to its return",
    "threshold": "good >= 0.40 GND-pin fraction, bad < 0.25",
-   "check": "From J1 pad nets: fraction of pads on GND/AGND; for each non-ground pad, check that a neighbour pad at one pitch (1.27 mm, same or opposite row) is GND/AGND.",
+   "check": "From the connector's pad nets: fraction of pads on GND/AGND; for each non-ground pad, check that a neighbour pad at one pitch (same or opposite row) is GND/AGND.",
    "automatable": "partial",
    "priority": "should",
    "sources": [
@@ -835,7 +835,7 @@
    "group": "EMC / ESD / RF",
    "rule": "Conducted emission is judged at the shipped adapter AC side; VBUS input filter must not be bypassed",
    "threshold": "good: filter input-side vs output-side copper separation >= 3 mm and no parallel run > 5 mm; bad < 1 mm",
-   "check": "Identify filter elements by designator between USB-C VBUS and J2 VBUS_CHG; input-side copper = nets before the series element, output-side = after it; min same-layer distance >= 3 mm and parallel adjacency (< 1 mm apart) <= 5 mm.",
+   "check": "Identify filter elements between the input connector and the filtered rail; input-side copper = nets before the series element, output-side = after it; min same-layer distance >= 3 mm and parallel adjacency (< 1 mm apart) <= 5 mm.",
    "automatable": "partial",
    "priority": "should",
    "sources": [
@@ -854,7 +854,7 @@
    "group": "EMC / ESD / RF",
    "rule": "Every wire is an antenna: 5 uA CM current fails Class B - pair the wire pads, filter them, keep fast copper away",
    "threshold": "good: pair-pad centre distance <= 4 mm and 0 fast/SW copper within 5 mm of wire pads; bad: > 10 mm or SW copper within 2 mm",
-   "check": "For each pad pair (TP1/TP2, TP6/TP7, TP4/TP5): centroid distance; keep-out: min distance from wire pads to FAST or SW-net copper on either layer (report < 5 mm).",
+   "check": "For each out / return pad pair: centroid distance; keep-out: min distance from wire pads to FAST or SW-net copper on either layer (report < 5 mm).",
    "automatable": "yes",
    "priority": "must",
    "sources": [
@@ -945,7 +945,7 @@
    "group": "EMC / ESD / RF",
    "rule": "User keys and touchable lines: TVS within 3 mm of the switch pin, then a series R to the GPIO",
    "threshold": "good <= 3 mm switch pad to TVS pad, bad > 10 mm",
-   "check": "For each key switch: shortest copper path from its signal pad to the TVS pad on the same net; check that a series R exists between the TVS node and the ESP pad.",
+   "check": "For each key switch: shortest copper path from its signal pad to the TVS pad on the same net; check that a series R exists between the TVS node and the MCU pad.",
    "automatable": "yes",
    "priority": "must",
    "sources": [
@@ -962,9 +962,9 @@
   {
    "id": "E09",
    "group": "EMC / ESD / RF",
-   "rule": "Connector shells and the AUX sleeve: low-inductance ESD path to GND at the connector",
+   "rule": "Connector shells and audio-jack sleeves: low-inductance ESD path to GND at the connector",
    "threshold": "good >= 2 GND vias within 1 mm of each shell pad and a sleeve-to-GND clamp within 5 mm of the jack; bad 0",
-   "check": "USB-C shell pads: count GND vias within 1 mm; presence of a TVS/diode between the AGND (sleeve) net and GND within 5 mm of the jack footprint.",
+   "check": "USB-C shell pads: count GND vias within 1 mm; presence of a TVS / diode between the sleeve net and GND within 5 mm of the jack footprint.",
    "automatable": "partial",
    "priority": "should",
    "sources": [
@@ -982,8 +982,8 @@
    "id": "E10",
    "group": "EMC / ESD / RF",
    "rule": "Openings and LED light slot: outermost copper toward any opening is stitched GND",
-   "threshold": "good >= 0.80 of 2-degree perimeter bins whose outermost copper (r > 42 mm) is GND, bad < 0.40 (estimate); guide: 15 kV arcs about 1 cm in air (unverified)",
-   "check": "Bin the perimeter into 180 bins of 2 deg; per bin, the copper object (track, pad, fill or pour on either layer) with max radius > 42 mm; fraction of bins where it is GND. Also min distance from mic port holes to non-GND copper.",
+   "threshold": "good >= 0.80 of 2-degree perimeter bins whose outermost copper (within 3 mm of the edge) is GND, bad < 0.40 (estimate); guide: 15 kV arcs about 1 cm in air (unverified)",
+   "check": "Bin the perimeter into 180 bins of 2 deg; per bin, the copper object (track, pad, fill or pour on either layer) closest to the edge; fraction of bins where it is GND. Also min distance from acoustic or light openings to non-GND copper.",
    "automatable": "yes",
    "priority": "should",
    "sources": [
@@ -1001,8 +1001,8 @@
    "id": "E11",
    "group": "EMC / ESD / RF",
    "rule": "EN / CHIP_PU reset line: RC at the module pin, short trace, away from edges and openings",
-   "threshold": "good: EN cap pad <= 3 mm from U2 pin 3, total EN trace <= 15 mm (estimate), >= 5 mm from board edge; bad: cap > 8 mm from the pin",
-   "check": "Find the EN net of U2 (pin 3): distance from the EN capacitor pad to the U2 pin-3 pad; total routed length of the EN net; min distance of EN copper to the board circle.",
+   "threshold": "good: reset cap pad <= 3 mm from the module's reset pin, total EN trace <= 15 mm (estimate), >= 5 mm from board edge; bad: cap > 8 mm from the pin",
+   "check": "Find the EN net of the module (pin 3): distance from the EN capacitor pad to the module's reset pad; total routed length of the EN net; min distance of EN copper to the board outline.",
    "automatable": "yes",
    "priority": "should",
    "sources": [
@@ -1019,9 +1019,9 @@
   {
    "id": "E12",
    "group": "EMC / ESD / RF",
-   "rule": "ESP32-S3-WROOM-1U: U.FL end and coax route >= 15 mm from switching and magnetic parts; antenna <= 2.33 dBi",
-   "threshold": "good >= 15 mm from the U.FL end of the module to the nearest SW copper / power inductor / speaker or battery wire pad; bad < 8 mm (estimate)",
-   "check": "Locate the U.FL end of the module from the footprint (antenna-side short edge); min distance from that 5 x 5 mm region to SW-net copper, L2/L3/L4/L10/L11 bodies and TP1/TP2/TP4-TP7 pads. Coax and antenna position are enclosure-level (manual).",
+   "rule": "Radio module with U.FL: U.FL end and coax route >= 15 mm from switching and magnetic parts; antenna <= 2.33 dBi",
+   "threshold": "good >= 15 mm from the U.FL end of the module to the nearest SW copper / power inductor / load or battery wire pad; bad < 8 mm (estimate)",
+   "check": "Locate the U.FL end of the module from the footprint (antenna-side short edge); min distance from that 5 x 5 mm region to SW-net copper, power-inductor bodies and load and battery wire pads. Coax and antenna position are enclosure-level (manual).",
    "automatable": "yes",
    "priority": "must",
    "sources": [
@@ -1040,7 +1040,7 @@
    "group": "EMC / ESD / RF",
    "rule": "RED radio spurious (EN 300 328): cabinet emissions in TX and RX mode",
    "threshold": "good >= 6 dB margin to EN 300 328 V2.2.2 Tables 12/13 in TX and RX mode; bad <= 0 dB",
-   "check": "Lab or pre-scan in TX (EspRFTestTool non-signaling) and RX mode with amp, LEDs and charger at full load; plus a Wi-Fi self-desense throughput test.",
+   "check": "Lab or pre-scan in TX (EspRFTestTool non-signaling) and RX mode with all loads at full power; plus a Wi-Fi self-desense throughput test.",
    "automatable": "no",
    "priority": "should",
    "sources": [
@@ -1054,7 +1054,7 @@
    "id": "P01",
    "group": "Power & thermal",
    "rule": "Hot loop (Cin -> high-side FET -> low-side FET -> GND -> Cin) enclosed area",
-   "threshold": "good <= 4 mm², bad > 12 mm². AN-2155 Eq.1: E = 263e-16 * f² * A * I / r; worked example 12 mm² loop, f = 35 MHz (0.35/10 ns), I = 1.05 A -> 42.6 dBuV/m at 3 m, above the 40 dBuV/m Class-B line; E scales linearly with A (half the area = -6 dB). AN-2155 image-plane benefit (12 -> 7 mm²) assumes 0.25 mm to the plane; the image loop is 2 x perimeter x h, so at h = 1.5 mm it is ~42 mm² and gives no benefit on the reference 2-layer 1.6 mm board.",
+   "threshold": "good <= 4 mm², bad > 12 mm². AN-2155 Eq.1: E = 263e-16 * f² * A * I / r; worked example 12 mm² loop, f = 35 MHz (0.35/10 ns), I = 1.05 A -> 42.6 dBuV/m at 3 m, above the 40 dBuV/m Class-B line; E scales linearly with A (half the area = -6 dB). AN-2155 image-plane benefit (12 -> 7 mm²) assumes 0.25 mm to the plane; the image loop is 2 x perimeter x h, so at h = 1.5 mm it is ~42 mm² and gives no benefit on a 2-layer 1.6 mm board.",
    "check": "",
    "automatable": "yes",
    "priority": "must",
@@ -1073,8 +1073,8 @@
    "id": "P04",
    "group": "Power & thermal",
    "rule": "Switch-node copper: minimum area, short, only as wide as the current needs",
-   "threshold": "SW-net copper area (tracks + fills + vias, both layers) excluding the IC SW pad and the inductor pad: U3 good <= 8 mm², U15 <= 12 mm², U13 SW1/SW2 <= 25 mm² each; bad > 2x the good value. Numbers are engineering estimates: TI gives no figure; AN-2155 measured that doubling SW length on a board with a GND plane cost < 1 dB far-field but raised near-field.",
-   "check": "area = unary_union(tracks, fills, via disks of nets U3:SW, U15:SW, SW1, SW2 on both layers).area minus IC SW pad and inductor pad areas; also longest centreline length. Compare to per-net targets.",
+   "threshold": "SW-net copper area (tracks + fills + vias, both layers) excluding the IC SW pad and the inductor pad: 1 A buck good <= 8 mm², 2 A buck <= 12 mm², 5 A charger <= 25 mm² per node; bad > 2x the good value. Numbers are engineering estimates: TI gives no figure; AN-2155 measured that doubling SW length on a board with a GND plane cost < 1 dB far-field but raised near-field.",
+   "check": "area = unary_union(tracks, fills, via disks of every switch-node net on all layers).area minus IC SW pad and inductor pad areas; also longest centreline length. Compare to per-net targets.",
    "automatable": "yes",
    "priority": "should",
    "sources": [
@@ -1092,7 +1092,7 @@
    "id": "P05",
    "group": "Power & thermal",
    "rule": "Uninterrupted opposite-layer GND under SW copper, hot loops and inductors",
-   "threshold": "Fraction of the 2 mm-buffered footprint of (SW copper + hot-loop polygons from P01 + inductor bodies) covered by GND copper on the opposite layer: good = 1.00, bad < 0.90. The 2-layer SW stub itself (U13 SW1/SW2 routed on bottom) is exempt but must be surrounded by GND pour. AN-2155 results: GND cut under high-current path -6 dB margin; GND plane added +4 dB.",
+   "threshold": "Fraction of the 2 mm-buffered footprint of (SW copper + hot-loop polygons from P01 + inductor bodies) covered by GND copper on the opposite layer: good = 1.00, bad < 0.90. A switch-node stub on the opposite layer is exempt but must be surrounded by GND pour. AN-2155 results: GND cut under high-current path -6 dB margin; GND plane added +4 dB.",
    "check": "zone = union(SW copper, P01 loop polygons, inductor courtyards).buffer(2.0); covered = zone ∩ GND copper of the opposite layer; fraction = covered.area / zone.area; list non-GND tracks crossing zone on the opposite layer.",
    "automatable": "yes",
    "priority": "must",
@@ -1138,7 +1138,7 @@
    "id": "P10",
    "group": "Power & thermal",
    "rule": "Size MLCCs by effective capacitance at DC bias, not by nominal value",
-   "threshold": "Vwork/Vrated for class-2 bulk caps: good <= 0.5, bad > 0.8. Data: TDK C3216X5R1V226M (22 uF 35 V X5R 1206) loses 86 % at 20 V = 57 % of rating (TI SLVA890 §5.1, Fig 10). TI rule of thumb: C_eff ~ C * (1 - V/Vrated) (SLAA701B §1.5.2). Maxim/ADI 5527: 4.7 uF 6.3 V 0603 at 5 V and 85 °C -> 0.33 uF (page not fetched, headline only). Estimate for the reference 10 uF 25 V X5R 0805: ~3-5 uF left (unverified; read the exact part curve in Murata SimSurfing / Wurth REDEXPERT).",
+   "threshold": "Vwork/Vrated for class-2 bulk caps: good <= 0.5, bad > 0.8. Data: TDK C3216X5R1V226M (22 uF 35 V X5R 1206) loses 86 % at 20 V = 57 % of rating (TI SLVA890 §5.1, Fig 10). TI rule of thumb: C_eff ~ C * (1 - V/Vrated) (SLAA701B §1.5.2). Maxim/ADI 5527: 4.7 uF 6.3 V 0603 at 5 V and 85 °C -> 0.33 uF (page not fetched, headline only). Estimate for a 10 uF 25 V X5R 0805 at 12.6 V: ~3-5 uF left (unverified; read the exact part curve in Murata SimSurfing / Wurth REDEXPERT).",
    "check": "",
    "automatable": "partial",
    "priority": "must",
@@ -1164,9 +1164,9 @@
   {
    "id": "P14",
    "group": "Power & thermal",
-   "rule": "2 mOhm shunt Kelvin: taps at inner pad edges, no shared copper, quiet BAT- island tied at one point",
-   "threshold": "Shared high-current copper between sense tap and R51 body: good <= 0.05 sq (<= 1.25 % gain error), bad > 0.5 sq (12.5 %). 1 oz = 0.5 mOhm/sq and solder joints 10-100 uOhm each = 0.5-5 % of 2 mOhm (TI SDAA115). Four-wire connection 'most commonly used below 0.5 mOhm' (TI SBOA197), strongly advised at 2 mOhm. Calibration absorbs a fixed offset, but copper TCR (+0.39 %/°C, physics) makes it drift.",
-   "check": "Check SRP/SRN tracks terminate inside R51 pad polygons and leave from the inner edge (side facing the other pad); R53/R55 pads do not intersect any GND/BAT- pour; count copper connections between the quiet BAT- pour and the high-current BAT- copper (must be 1, at R51); measure distance along current direction from tap to pad edge -> squares.",
+   "rule": "Milliohm shunt, Kelvin: taps at inner pad edges, no shared copper, quiet ground island tied at one point",
+   "threshold": "Shared high-current copper between sense tap and shunt body: good <= 0.05 sq (<= 1.25 % gain error), bad > 0.5 sq (12.5 %). 1 oz = 0.5 mOhm/sq and solder joints 10-100 uOhm each = 0.5-5 % of 2 mOhm (TI SDAA115). Four-wire connection 'most commonly used below 0.5 mOhm' (TI SBOA197), strongly advised at 2 mOhm. Calibration absorbs a fixed offset, but copper TCR (+0.39 %/°C, physics) makes it drift.",
+   "check": "Check that the sense tracks end inside the shunt pads and leave from the inner edge (side facing the other pad); the pads of the sense filter resistors do not touch any pour; count copper connections between the quiet ground pour and the high-current copper (must be 1, at the shunt); measure distance along current direction from tap to pad edge -> squares.",
    "automatable": "partial",
    "priority": "must",
    "sources": [
@@ -1185,7 +1185,7 @@
    "group": "Power & thermal",
    "rule": "Copper area per watt (~15 cm²/W for 40 °C rise) and whole-board thermal budget",
    "threshold": "AN-2020 rule 1: >= 15.29 cm² (2.37 in²) per W for a 40 °C rise, natural convection, both sides solid copper; airflow can halve it, an enclosure makes it worse. AN-1520: 28-pin e-TSSOP on 2-layer 1/1 oz with 2 in² bottom plane θJA = 43.4-47.6 °C/W vs ~25 °C/W on 4-layer. AN-2020 rule 3: 1 oz -> 2 oz on a 2-layer 3x3 in board: 28.3 -> 21.2 °C/W.",
-   "check": "For each hot IC (U7, U13, U15) take the GND copper connected to its GND/EP pads (union of both layers, projected), split shared copper by Voronoi cells between hot ICs, compare area to 15 cm²/W x P_est; also report total board copper vs total estimated dissipation.",
+   "check": "For each hot IC (power stage, charger, converter) take the GND copper connected to its GND/EP pads (union of both layers, projected), split shared copper by Voronoi cells between hot ICs, compare area to 15 cm²/W x P_est; also report total board copper vs total estimated dissipation.",
    "automatable": "partial",
    "priority": "should",
    "sources": [
@@ -1203,8 +1203,8 @@
    "id": "L01",
    "group": "Signal integrity",
    "rule": "Critical length: when a trace must be treated as a transmission line",
-   "threshold": "L_crit = RT/(6*t_pd), t_pd = 5.6 ps/mm (field solver, 0.2 mm microstrip, h 1.53 mm, er 4.5; TI SCAA082A Table 2 gives 5.82 ps/mm for 0.5 mm on 1.5 mm). RT 0.5 ns: 15 mm; 1 ns: 30 mm; 2 ns: 59 mm; 3 ns: 89 mm; 5 ns: 148 mm; 10 ns: 296 mm; I2C Fm min fall 12 ns: 355 mm; USB-C CC 300 ns: 8.9 m. good: length <= L_crit at an assumed 2 ns ESP32-S3 edge (59 mm) or source-terminated; bad: > 118 mm unterminated (TD > RT/3 = Bogatin's lumped limit). ESP32-S3 edge rate is NOT in the datasheet: 1-3 ns assumed (estimate).",
-   "check": "For each net in FAST ∪ {LED-DATA}: sum routed track length over all branches; TD_ns = len*0.0056. Flag if len > 59 mm AND no 2-pin resistor whose one pad is on this net and the other pad's net reaches the driver pin (U2 or the LED buffer) within 5 mm. Report len, TD and L_crit.",
+   "threshold": "L_crit = RT/(6*t_pd), t_pd = 5.6 ps/mm (field solver, 0.2 mm microstrip, h 1.53 mm, er 4.5; TI SCAA082A Table 2 gives 5.82 ps/mm for 0.5 mm on 1.5 mm). RT 0.5 ns: 15 mm; 1 ns: 30 mm; 2 ns: 59 mm; 3 ns: 89 mm; 5 ns: 148 mm; 10 ns: 296 mm; I2C Fm min fall 12 ns: 355 mm; USB-C CC 300 ns: 8.9 m. good: length <= L_crit at an assumed 2 ns MCU edge (59 mm) or source-terminated; bad: > 118 mm unterminated (TD > RT/3 = Bogatin's lumped limit). MCU edge rate is NOT in the datasheet: 1-3 ns assumed (estimate).",
+   "check": "For each net in the FAST set: sum routed track length over all branches; TD_ns = len*0.0056. Flag if len > 59 mm AND no 2-pin resistor whose one pad is on this net and the other pad's net reaches the driver pin within 5 mm. Report len, TD and L_crit.",
    "automatable": "yes",
    "priority": "must",
    "sources": [
@@ -1227,7 +1227,7 @@
    "group": "Signal integrity",
    "rule": "I2C SDA and SCL do NOT need equal length (definitive answer)",
    "threshold": "allowed |L_SCL - L_SDA| = tSU;DAT / t_pd. Sm: 250 ns -> 44 m at 5.6 ps/mm (38 m at a conservative 6.6 ps/mm); Fm: 100 ns -> 18 m (15 m). good <= 15 m (Fm-safe, conservative), bad > 37.9 m (fails even Sm). For scale: the RC rise time (~200 ns) is ~370x the propagation delay of the whole 96 mm SCL net (0.54 ns).",
-   "check": "abs(netlen('I2C_SCL') - netlen('I2C_SDA')) from the track list (already in D6 detail). Informational only: pass if < 15000 mm.",
+   "check": "abs(length(SCL) - length(SDA)) from the track list. Informational only: pass if < 15000 mm.",
    "automatable": "yes",
    "priority": "must",
    "sources": [
@@ -1242,7 +1242,7 @@
    "group": "Signal integrity",
    "rule": "I2C: budget bus capacitance and rise time, not length",
    "threshold": "Cb good <= 100 pF (keeps tr <= 300 ns with 4.7 k -> Fm-ready), bad > 400 pF (UM10204 limit). Rp window at 3.3 V: Rp_min = (3.3-0.4 V)/3 mA = 967 ohm; Rp_max = tr/(0.8473*Cb) = 23.8 k (Sm) / 7.1 k (Fm) at Cb = 50 pF. Trace C = 0.062 pF/mm (0.2 mm with top pour at 0.3 mm gap) or 0.043 pF/mm (no pour).",
-   "check": "Cb = sum(len of I2C_SDA tracks)*0.062 pF/mm + 10 pF * (number of IC pads on the net) + 2 pF (ESP); same for SCL. tr = 0.8473*4700*Cb. Pass if tr <= 300 ns; fail if Cb > 400 pF. Pin capacitance of TAS/BQ parts is not specified: use the 10 pF I2C maximum.",
+   "check": "Cb = sum(len of SDA tracks)*0.062 pF/mm + 10 pF * (number of IC pads on the net) + 2 pF (MCU); same for SCL. tr = 0.8473*4700*Cb. Pass if tr <= 300 ns; fail if Cb > 400 pF. If the pin capacitance is not specified, use the 10 pF I2C maximum.",
    "automatable": "partial",
    "priority": "should",
    "sources": [
@@ -1264,8 +1264,8 @@
    "id": "L05",
    "group": "Signal integrity",
    "rule": "I2C lines are most susceptible at the HIGH level: keep fast aggressors away",
-   "threshold": "Edge gap from I2C to MIC-CLOCK/I2S_BCLK/LED-DATA without GND between: good >= 3.0 mm (NEXT 2.9 %), bad < 0.5 mm (NEXT > 20 %). With stitched top GND strip: >= 1.0 mm (1.2 %). To SW nodes: >= 5 mm. UM10204 §7.5: runs > 10 cm -> SDA-VSS-SCL unless a GND layer exists. Fm devices have a 50 ns spike filter (tSP); Sm devices are not required to.",
-   "check": "Add I2C_SDA/I2C_SCL to the D4 victim set. For each I2C track sample point: nearest same-layer track/fill of {MIC-CLOCK, I2S_BCLK, LED-DATA} -> flag if gap < 3.0 mm and the straight segment between the two closest points does not intersect a GND copper polygon; flag if gap < 1.0 mm regardless; SW nodes: flag if < 5 mm.",
+   "threshold": "Edge gap from I2C to clocks and serial LED data without GND between: good >= 3.0 mm (NEXT 2.9 %), bad < 0.5 mm (NEXT > 20 %). With stitched top GND strip: >= 1.0 mm (1.2 %). To SW nodes: >= 5 mm. UM10204 §7.5: runs > 10 cm -> SDA-VSS-SCL unless a GND layer exists. Fm devices have a 50 ns spike filter (tSP); Sm devices are not required to.",
+   "check": "For each I2C track sample point: nearest same-layer track/fill of the fast set -> flag if gap < 3.0 mm and the straight segment between the two closest points does not intersect a GND copper polygon; flag if gap < 1.0 mm regardless; SW nodes: flag if < 5 mm.",
    "automatable": "yes",
    "priority": "should",
    "sources": [
@@ -1279,8 +1279,8 @@
    "id": "L07",
    "group": "Signal integrity",
    "rule": "Source series termination on long fast nets: R_out + Rs ≈ loaded Z0, resistor at the driver",
-   "threshold": "Resistor-to-driver-pin distance: good <= 5 mm (stub TD 28 ps << RT/10), bad > 15 mm. Computed: ESP32-S3 R_out ~17 ohm at drive 3 (IOH 40 mA @ VOH>=2.64 V; IOL 28 mA @ 0.495 V) -> ~33-35 ohm at the default 20 mA (estimate, linear scaling). 0.2 mm trace Z0 = 132 ohm (no top pour) / 85 ohm (top pour, 0.3 mm gap). Loaded Z: MIC-CLOCK (4 x 15 pF over ~190 mm) 35-46 ohm, TD 2.5-3.1 ns; BCLK 60 mm branch + 5 pF ~56 ohm. Rs 22-33 ohm -> R_out+Rs 55-68 ohm = 1.0-1.6 x Z_loaded (slightly over-damped, monotonic); MIC-CLOCK 10-90 % edge ~9-10 ns (estimate).",
-   "check": "For each FAST net longer than 59 mm: find a 2-pin R (designator R*) with one pad on the ESP-side net that touches a U2 pad; distance(R pad, U2 pad) along copper or straight-line <= 5 mm -> pass; > 15 mm -> fail. For LED-DATA the driver is the buffer IC output pin.",
+   "threshold": "Resistor-to-driver-pin distance: good <= 5 mm (stub TD 28 ps << RT/10), bad > 15 mm. Computed: 3.3 V MCU R_out ~17 ohm at drive 3 (IOH 40 mA @ VOH>=2.64 V; IOL 28 mA @ 0.495 V) -> ~33-35 ohm at the default 20 mA (estimate, linear scaling). 0.2 mm trace Z0 = 132 ohm (no top pour) / 85 ohm (top pour, 0.3 mm gap). Loaded Z: clock with 60 pF of loads over 190 mm 35-46 ohm, TD 2.5-3.1 ns; 60 mm clock branch + 5 pF ~56 ohm. Rs 22-33 ohm -> R_out+Rs 55-68 ohm = 1.0-1.6 x Z_loaded (slightly over-damped, monotonic); 10-90 % edge of that clock ~9-10 ns (estimate).",
+   "check": "For each FAST net longer than 59 mm: find a 2-pin R (designator R*) with one pad on the driver-side net that touches the driver pad; distance (R pad, driver pad) along copper or straight-line <= 5 mm -> pass; > 15 mm -> fail.",
    "automatable": "yes",
    "priority": "must",
    "sources": [
@@ -1303,7 +1303,7 @@
    "group": "Signal integrity",
    "rule": "90-degree corners are not a signal-integrity problem on this board (myth)",
    "threshold": "Excess C ~ 1.7 fF/mil x w (Bogatin) -> 0.2 mm (7.9 mil): 13 fF; 20 mil line transparent below ~25 GHz; 5 mil below ~70 GHz. Johnson: 8 mil 50 ohm line: 12 fF, ~1 ps delay, 0.3 % reflection with a 100 ps edge. Ours: rho ~ Z0*C/(2*RT) = 130*13 fF/(2*1 ns) = 0.09 %. Note TI SCAA082A §2.5 still says avoid right angles (conventional rule, no numbers).",
-   "check": "Already measured by G3 (angle families) and C6 (acute < 90 deg). No SI penalty for exact 90 deg corners; keep C6 for acid traps only.",
+   "check": "No SI penalty for exact 90 deg corners; acute corners matter for acid traps only.",
    "automatable": "yes",
    "priority": "nice",
    "sources": [
@@ -1325,8 +1325,8 @@
    "id": "L09",
    "group": "Signal integrity",
    "rule": "No serpentines / meanders on slow buses",
-   "threshold": "Detour ratio (routed length / straight pin-to-pin distance) for I2C, I2S, PDM, LED-DATA nets: good <= 1.3, bad > 1.8; >= 3 consecutive U-turns in one net = serpentine -> flag. Adjacent meander runs couple like parallel lines (NEXT 27 % at 0.2 mm gap). TI uses serpentines only for intra-pair matching of high-speed differential pairs.",
-   "check": "Extend G7: compute routed/straight ratio for each 2-pin segment of bus nets (I2C_SDA, I2C_SCL, I2S_*, MIC-CLOCK, PDM_DATA*, LED-DATA); report max; detect serpentine as >= 3 direction reversals (> 150 deg cumulative turn) within 10 mm.",
+   "threshold": "Detour ratio (routed length / straight pin-to-pin distance) for I2C, I2S, PDM, serial LED data nets: good <= 1.3, bad > 1.8; >= 3 consecutive U-turns in one net = serpentine -> flag. Adjacent meander runs couple like parallel lines (NEXT 27 % at 0.2 mm gap). TI uses serpentines only for intra-pair matching of high-speed differential pairs.",
+   "check": "Compute routed/straight ratio for each 2-pin segment of bus nets (I2C, I2S, PDM, serial LED data); report max; detect serpentine as >= 3 direction reversals (> 150 deg cumulative turn) within 10 mm.",
    "automatable": "yes",
    "priority": "should",
    "sources": [
@@ -1343,7 +1343,7 @@
   {
    "id": "L10",
    "group": "Signal integrity",
-   "rule": "Controlled impedance is neither practical nor needed on the reference 2-layer 1.6 mm board (numbers)",
+   "rule": "Controlled impedance is neither practical nor needed on a 2-layer 1.6 mm board (numbers)",
    "threshold": "Field solver (er 4.5, h 1.53 mm, 35 um copper, no solder mask): microstrip 50 ohm -> w 2.80 mm (er_eff 3.33, 6.09 ps/mm); 0.2 mm trace -> 132 ohm (no top pour), 74 / 85 / 100 ohm with top GND pour at 0.2 / 0.3 / 0.5 mm gap; CPWG 50 ohm -> w 0.80 mm with 0.20 mm gap (er_eff 2.60); edge-coupled 90 ohm differential -> w ~0.62 mm with 0.20 mm gap (91 ohm at 0.60 mm). Solder mask lowers Z by a few ohm (not modelled). Validation: SCAA082A Table 2 er_eff 3.046 vs solver 3.050; TI quotes 105 ohm, solver 104 ohm.",
    "check": "Informational. A script could verify that no net is tagged impedance-controlled in the fab notes; otherwise none.",
    "automatable": "no",
@@ -1358,8 +1358,8 @@
   {
    "id": "L11",
    "group": "Signal integrity",
-   "rule": "RF: the -1U module carries its own U.FL, so there is no RF trace on the reference PCB; future on-board RF = CPWG 50 ohm with via fence",
-   "threshold": "Future on-board RF only: via-fence pitch good <= lambda/20 = 3.8 mm, bad > lambda/10 = 7.6 mm (lambda_eff at 2.45 GHz with er_eff 2.6 = 76 mm; the lambda/20 fence rule is common practice, unverified). Espressif: 50 ohm, dense GND vias, no vias in the RF trace, 135 deg bends or arcs, nothing under the IPEX/U.FL, >= 15 mm clearance around the antenna.",
+   "rule": "RF: a module with its own U.FL needs no RF trace; on-board RF = CPWG 50 ohm with via fence",
+   "threshold": "Via-fence pitch good <= lambda/20 = 3.8 mm, bad > lambda/10 = 7.6 mm (lambda_eff at 2.45 GHz with er_eff 2.6 = 76 mm; the lambda/20 fence rule is common practice, unverified). Espressif: 50 ohm, dense GND vias, no vias in the RF trace, 135 deg bends or arcs, nothing under the IPEX/U.FL, >= 15 mm clearance around the antenna.",
    "check": "Define the coax route as a polyline keep-out (manual input); flag any SW-node copper, inductor bbox or LED within 10 mm of it. Fence pitch check only applies if an RF net exists.",
    "automatable": "partial",
    "priority": "nice",
@@ -1377,8 +1377,8 @@
   {
    "id": "L12",
    "group": "Signal integrity",
-   "rule": "USB 2.0 D+/D-: unused on the reference boards; if ever used: 90 ohm ±10 %, intra-pair skew <= 1.27 mm",
-   "threshold": "TI SPRAAR7J Table A-1: skew <= 50 mil, Zdiff 81-99 ohm, Zcm 40.5-49.5 ohm, <= 4 vias, 0 stubs, 0 test points, >= 50 mil to clocks, >= 30 mil to other signals. Espressif: 90 ohm ±10 %. Physics: 1.27 mm = 7.2 ps = 0.009 % of an FS bit (83.3 ns) and 0.34 % of an HS bit (2083 ps): the limit comes from HS. HS edges ~0.5 ns -> L_crit 15 mm -> impedance control is mandatory only for HS. good <= 0.5 mm (the reference target), bad > 1.27 mm (TI limit).",
+   "rule": "USB 2.0 D+/D-: 90 ohm ±10 %, intra-pair skew <= 1.27 mm",
+   "threshold": "TI SPRAAR7J Table A-1: skew <= 50 mil, Zdiff 81-99 ohm, Zcm 40.5-49.5 ohm, <= 4 vias, 0 stubs, 0 test points, >= 50 mil to clocks, >= 30 mil to other signals. Espressif: 90 ohm ±10 %. Physics: 1.27 mm = 7.2 ps = 0.009 % of an FS bit (83.3 ns) and 0.34 % of an HS bit (2083 ps): the limit comes from HS. HS edges ~0.5 ns -> L_crit 15 mm -> impedance control is mandatory only for HS. good <= 0.5 mm (target), bad > 1.27 mm (TI limit).",
    "check": "",
    "automatable": "yes",
    "priority": "nice",
@@ -1398,7 +1398,7 @@
    "group": "Signal integrity",
    "rule": "Fast nets at least 2.3 mm (90 mil) from the edge of their GND reference and from the board edge",
    "threshold": "TI SPRAAR7J §3.2: route high-speed signals >= 90 mil from the reference-plane edge and >= 1.5 W from plane voids. With h = 1.53 mm, 2.3 mm ~ 1.5 h. good >= 2.3 mm, bad < 1.0 mm.",
-   "check": "Sample FAST tracks every 0.2 mm: distance to board outline >= 2.3 mm; distance to the boundary of the GND copper on the opposite layer >= 2.3 mm unless the point is outside GND (already counted by D1).",
+   "check": "Sample FAST tracks every 0.2 mm: distance to board outline >= 2.3 mm; distance to the boundary of the GND copper on the opposite layer >= 2.3 mm unless the point is outside GND.",
    "automatable": "yes",
    "priority": "should",
    "sources": [
@@ -1413,7 +1413,7 @@
    "group": "Analog, clock & mic",
    "rule": "Crosstalk on a 2-layer 1.6 mm board is set by spacing/height (s/h), not spacing/width (computed table)",
    "threshold": "Field solver NEXT coefficient Kb (saturated) for two 0.2 mm traces over 1.53 mm FR4, no top copper: gap 0.2 mm 26.6 %; 0.4 mm (3W c-c) 20.6 %; 0.6 mm 16.7 %; 1.0 mm 11.6 %; 1.5 mm 7.8 %; 2.0 mm 5.5 %; 3.0 mm 2.9 %; 5.0 mm 1.0 %; 8.0 mm 0.3 %. Mutual C: 0.029 pF/mm at 0.2 mm, 0.0016 pF/mm at 3 mm. Real NEXT = Kb x min(1, 2*TD/RT) (100 mm, 2 ns edge -> 0.56 Kb). FEXT ~0.18 ps/mm x len / RT (0.9 % for 100 mm at 2 ns). good gap >= 3.0 mm (no GND between), bad < 0.6 mm.",
-   "check": "Replace D4's 0.5 mm test: for each victim track sample point, find the nearest same-layer aggressor copper; if gap < 3.0 mm, test whether the segment joining the two closest points intersects GND copper on that layer; count length only when it does not. Count gaps < 0.6 mm always.",
+   "check": "For each victim track sample point, find the nearest same-layer aggressor copper; if gap < 3.0 mm, test whether the segment joining the two closest points intersects GND copper on that layer; count length only when it does not. Count gaps < 0.6 mm always.",
    "automatable": "yes",
    "priority": "must",
    "sources": [
@@ -1447,7 +1447,7 @@
    "group": "Analog, clock & mic",
    "rule": "Guard traces help only when grounded at both ends and stitched; floating slivers are harmful",
    "threshold": "Count of unconnected or single-ended GND slivers/islands within 2 mm of a FAST or SENS net: good 0, bad >= 3. Johnson: on a two-layer board at audio frequencies a grounded guard can cut crosstalk >= 10x; on boards with solid planes it adds little; must be grounded at both ends. Solver: grounded strip between at 1 mm gap = 10x (11.6 % -> 1.2 %).",
-   "check": "From C4 output (unnetted fills and pour slivers < 0.3 mm), keep those within 2 mm of FAST ∪ SENS tracks; also GND pour fragments with fewer than 2 vias and no pad connection. Count.",
+   "check": "Take unnetted fills and pour slivers < 0.3 mm; keep those within 2 mm of FAST ∪ SENS tracks; also GND pour fragments with fewer than 2 vias and no pad connection. Count.",
    "automatable": "yes",
    "priority": "should",
    "sources": [
@@ -1460,9 +1460,9 @@
   {
    "id": "N13",
    "group": "Analog, clock & mic",
-   "rule": "Crystals: none on the reference board (40 MHz is inside WROOM-1U; audio ICs use the BCLK PLL). Rules for future boards",
-   "threshold": "Future boards only. Espressif: crystal-to-clock-pin gap at least 2.0 mm, no vias on XTAL traces, series parts at the chip side, load caps at the crystal end, GND copper both sides, no signal under the crystal, no magnetic parts nearby. ST AN2867 §7.1: crystal close to the MCU, ground guard ring, dedicated ground plane underneath tied to the nearest MCU ground.",
-   "check": "v2: assert no footprint with designator Y* / X* exists. Future: distance(crystal bbox, chip XTAL pin) >= 2.0 mm; no tracks of other nets and no vias inside the crystal bbox; no vias on XTAL nets.",
+   "rule": "Crystals: short, guarded, nothing underneath",
+   "threshold": "Espressif: crystal-to-clock-pin gap at least 2.0 mm, no vias on XTAL traces, series parts at the chip side, load caps at the crystal end, GND copper both sides, no signal under the crystal, no magnetic parts nearby. ST AN2867 §7.1: crystal close to the MCU, ground guard ring, dedicated ground plane underneath tied to the nearest MCU ground.",
+   "check": "Distance(crystal bbox, chip XTAL pin) >= 2.0 mm; no tracks of other nets and no vias inside the crystal bbox; no vias on XTAL nets.",
    "automatable": "partial",
    "priority": "nice",
    "sources": [
@@ -1503,7 +1503,7 @@
    "id": "F02",
    "group": "Assembly (DFA)",
    "rule": "SMD component-to-component spacing by package pair (JLCPCB matrix)",
-   "threshold": "house target >= 0.4 mm bbox gap (KPI F1). JLC minimums: 0201/0402-0201/0402 0.15; 0402-0603/0805 0.18; 0603/0805 pair 0.18; any chip-1206 0.25; 1206-1206 0.35; chip-SOT 0.2; chip-SOP 0.4; chip-QFP 0.5; chip-QFN 1.0; chip-BGA 1.0; QFN-QFN/QFP/SOP/SOT 1.0; SOP-SOP 0.5; SOT-SOT 0.4; SOP-SOT 0.4 mm.",
+   "threshold": "house target >= 0.4 mm bbox gap. JLC minimums: 0201/0402-0201/0402 0.15; 0402-0603/0805 0.18; 0603/0805 pair 0.18; any chip-1206 0.25; 1206-1206 0.35; chip-SOT 0.2; chip-SOP 0.4; chip-QFP 0.5; chip-QFN 1.0; chip-BGA 1.0; QFN-QFN/QFP/SOP/SOT 1.0; SOP-SOP 0.5; SOT-SOT 0.4; SOP-SOT 0.4 mm.",
    "check": "Classify comps by fp name into {chip R/C/L 0201-1206, SOT/SOD, SOP/TSSOP/HTSSOP, QFN/VQFN/SON, other}. For each same-layer pair compute shapely distance between unions of pad polygons (and body bbox); compare with the JLC matrix. Whitelist decoupling pairs: chip shares a power or GND net with a QFN pin whose pad is within 1.2 mm.",
    "automatable": "yes",
    "priority": "must",
@@ -1657,7 +1657,7 @@
    "group": "Assembly (DFA)",
    "rule": "Bottom-side parts: weight per pad area for the second reflow",
    "threshold": "lead-free: Cg/Pa <= 30 g/in2 (safety factor 2; parts fell off at >= 60 in the study); SnPb <= 40 g/in2 (Liu, Geiger, Shangguan, Materials Transactions 47(6) 2006 p.1578 and conclusion). JLC: put large components on one side and solder that side last.",
-   "check": "Pad area per comp = sum of pin polygon areas (already computed: LED 9.01 mm2, 5.1 mm switch 3.0 mm2). Needs a mass table (BOM column mass_g). Metric = max over L==2 comps of mass_g / (area_mm2/645.16).",
+   "check": "Pad area per comp = sum of pin polygon areas. Needs a mass table (BOM column mass_g). Metric = max over L==2 comps of mass_g / (area_mm2/645.16).",
    "automatable": "partial",
    "priority": "must",
    "sources": [
@@ -1722,7 +1722,7 @@
    "group": "Assembly (DFA)",
    "rule": "Connector courtyard and mating keep-out",
    "threshold": "connector placement courtyard 0.5 mm (IPC-7351, Hausherr 'Placement Courtyard'); the mating envelope comes from each connector drawing (no generic number).",
-   "check": "courtyard(J*, CN*) = body polygon.buffer(0.5); flag any other same-layer comp body/pad intersecting it. The mating envelope (J2 housing footprint on the main board, plug overmold) needs a manual polygon per connector.",
+   "check": "courtyard(J*, CN*) = body polygon.buffer(0.5); flag any other same-layer comp body/pad intersecting it. The mating envelope (housing footprint, plug overmold) needs a manual polygon per connector.",
    "automatable": "partial",
    "priority": "should",
    "sources": [
@@ -1811,9 +1811,9 @@
   {
    "id": "T05",
    "group": "Test (DFT)",
-   "rule": "ESP32-S3 programming and debug access cluster",
+   "rule": "MCU programming and debug access cluster",
    "threshold": "max distance between the 6 pads: good <= 10 mm, bad > 30 mm (house estimate). ESP-Prog program interface: 6 pins, 2.54 or 1.27 mm pitch, EN-VDD-TXD-GND-RXD-IO0. Espressif: UART0 is the download/log port, GPIO0 = 0 at reset selects download; keep the UART download interface because RF test firmware supports only UART; retain control of strapping pins; USB download on GPIO19/20 is also possible.",
-   "check": "Nets {ESP_EN, 3V3, TX, GND, RX, IO0}: find a TP pad on each (main board); metric = max pairwise distance among the six pad centres; fail if any net has no TP.",
+   "check": "Nets {reset, 3V3, TX, GND, RX, boot}: find a TP pad on each; metric = max pairwise distance among the six pad centres; fail if any net has no TP.",
    "automatable": "yes",
    "priority": "must",
    "sources": [
@@ -1858,8 +1858,8 @@
    "id": "T07",
    "group": "Test (DFT)",
    "rule": "Probe fast buses at existing series-resistor pads, not with stub TPs",
-   "threshold": "qualitative; matches PCB_RULES sec. 1 (no TPs on I2S/LED-DATA/CHG_INT/AMP_FAULT). For production ICT, probing component legs is discouraged (JJS); this rule is for lab debug only.",
-   "check": "For nets I2S_*, MIC-CLOCK, PDM_DATA*, LED-DATA: verify no TP comp is attached; verify at least one 2-pin series part exists on the net and lies on an accessible layer.",
+   "threshold": "qualitative. For production ICT, probing component legs is discouraged (JJS); this rule is for lab debug only.",
+   "check": "For I2S, PDM and serial LED nets: verify no TP comp is attached; verify at least one 2-pin series part exists on the net and lies on an accessible layer.",
    "automatable": "partial",
    "priority": "nice",
    "sources": [

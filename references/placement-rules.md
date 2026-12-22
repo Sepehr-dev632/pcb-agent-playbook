@@ -15,6 +15,8 @@ Apply before any routing. Assembly gaps assume hand assembly; tighten or relax p
 - Hot loop of each switcher (input cap – switch – GND return) as small as the datasheet layout; measure the loop **area** (target ≤ 4 mm², bad ≥ 12 mm²).
 - Copy the vendor EVM / datasheet layout for power and audio chips. Never invent one.
 - Exposed thermal pads get the datasheet via pattern.
+- Leave room for power copper and its vias between the blocks while you place. Copper squeezed in later becomes a neck.
+- Shunt and its filter parts sit next to the measuring IC, so the sense pair stays short.
 
 ## Hand-assembly gaps
 
@@ -48,7 +50,7 @@ Measure on the real body from the datasheet or 3D model, not on the pad hull. Ke
 
 ## Silkscreen
 
-- Fab minimum text height and width (ours: 1.0 mm / 0.15 mm).
+- Fab minimum text height and width (common: 1.0 mm / 0.15 mm).
 - Text only where it helps assembly and test: test points, wire pads, connector pin 1, multi-pin header pin numbers in assembly order.
 - Short net names as labels (`3V3`, `SDA`), not designators, on dense boards.
 - Labels never overlap another footprint's pads or courtyard.
@@ -61,4 +63,4 @@ Measure on the real body from the datasheet or 3D model, not on the pad hull. Ke
 
 ## Wire pads
 
-- Battery, cell-tap and speaker wire pads on the outer side, oriented toward the wire exit, grouped in wire order, ≥ 1 mm from foreign copper.
+- Wire pads on the outer side, oriented toward the wire exit, grouped in wire order, ≥ 1 mm from foreign copper.

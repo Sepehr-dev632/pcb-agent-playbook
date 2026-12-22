@@ -11,6 +11,8 @@ Ideas that improved our layouts, plus ones we plan to try. Use them as moves whe
 - **Per-day findings file.** Next session starts warm; incidents get a root cause instead of a shrug.
 - **Waiver list.** Known, accepted DRC items with a reason. "No new DRC items" is then a real gate.
 - **Turn taste into numbers.** Every visual complaint becomes a KPI (see [collaboration](collaboration.md)).
+- **Second pass by a different agent.** It found the faults 17 to 21 of the [failure log](failure-log.md) after the designer agent had reported "done". (See [`templates/second-pass.md`](../templates/second-pass.md).)
+- **Power-path audit and one-piece gate.** Two small scripts on the dump, under a minute ([power-and-sense](power-and-sense.md)).
 - **GND transition credit.** Counting a nearby GND via as part of a signal's layer change made the return-path KPI match real engineering judgment, and pointed exactly where to add 10 return vias.
 
 ## Layout moves that raised the score
@@ -24,10 +26,6 @@ Ideas that improved our layouts, plus ones we plan to try. Use them as moves whe
 
 ## Ideas to try next
 
-- **Two-pass self-review.** After "done", a second prompt: find this layout's deficiencies and fix them while every gate still passes. Log what was found and fixed. (See [`templates/second-pass.md`](../templates/second-pass.md).)
-- **GND one-piece gate.** Graph check that each GND layer is one connected copper region; report islands with coordinates.
-- **Power-path audit.** For each power net: current, narrowest neck, voltage drop, A/mm², via count per layer change.
 - **Block move simulator.** Before moving a whole block, simulate the move on the dump and re-score; only move when the score gain beats the rework.
 - **Measured vs guessed tags.** Every dimension in notes marked `measured` (footprint file, datasheet) or `guess`.
 - **Autorouter for leftovers only.** Hand-plan structural routes (power, buses) locked, then let an autorouter finish the leftovers inside keep-outs.
-- **Inspector with a different model.** A second agent that never saw the design rationale finds more than the designer re-reading its own work.

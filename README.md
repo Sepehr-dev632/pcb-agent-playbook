@@ -2,7 +2,7 @@
 
 A drop-in **skill** (Claude Code / Codex / any agent that reads `SKILL.md` or `AGENTS.md`) for agents that place, route and clean up PCBs through an EDA tool's scripting API.
 
-Built from a real project: an agent driving EasyEDA Pro on a dense, round **4-layer mixed-signal board with ~1,200 nets and ~350 parts**, while the human designer edited the same board by hand. Most public AI-PCB demos are 50–300 parts and stop at "DRC clean". This skill is about what goes wrong after that, at scale, with a human in the loop.
+Built from a real project: an agent driving EasyEDA Pro on a dense **4-layer mixed-signal board with a few hundred parts**, while the human designer edited the same board by hand. Most public AI-PCB demos are 50–300 parts and stop at "DRC clean". This skill is about what goes wrong after that, at scale, with a human in the loop.
 
 Tool-neutral: the rules work for EasyEDA Pro, KiCad, Altium or anything an agent can script.
 
@@ -22,11 +22,12 @@ For other agents: point them at `SKILL.md`, or paste `templates/AGENTS.md` into 
 |---|---|
 | [`SKILL.md`](SKILL.md) | Entry point: priorities, the edit loop, hard rules, when to read what |
 | [`references/write-workflow.md`](references/write-workflow.md) | Lock → backup → diff → preview → write → gates → KPI → commit |
-| [`references/ground-method.md`](references/ground-method.md) | Route first, pour last, one via per floating GND pad |
+| [`references/power-and-sense.md`](references/power-and-sense.md) | Kelvin taps, power-path check, vias by current: routed before any signal |
+| [`references/ground-method.md`](references/ground-method.md) | Three kinds of ground pads, pour last, whole plane |
 | [`references/routing-rules.md`](references/routing-rules.md) | Hard routing rules, each with a number and a check |
 | [`references/placement-rules.md`](references/placement-rules.md) | Blocks, decoupling, hot loops, assembly gaps, side heights |
 | [`references/kpi-scoring.md`](references/kpi-scoring.md) | 0–100 score with gates: the agent's objective function |
-| [`references/failure-log.md`](references/failure-log.md) | 16 real incidents, root cause, and the rule each produced |
+| [`references/failure-log.md`](references/failure-log.md) | 25 real incidents, root cause, and the rule each produced |
 | [`references/collaboration.md`](references/collaboration.md) | Roles, human edits as baseline, turning taste into numbers |
 | [`references/ideas.md`](references/ideas.md) | Moves that raised the score, and ideas to try next |
 | [`rules/`](rules/README.md) | 104 engineering thresholds (good/bad) with sources, JSON for scripts |
@@ -39,6 +40,7 @@ For other agents: point them at `SKILL.md`, or paste `templates/AGENTS.md` into 
 3. **Preview PNG before write.** The human fixes a picture in seconds.
 4. **A KPI script is the objective.** DRC 0 is a gate, not the goal. Never judge a layout by eye.
 5. **Every human complaint becomes a board-wide KPI** the same day.
+6. **A score is blind where it does not measure.** Ours was 85 of 100 with a cut power path behind it. An empty result is a failed check.
 
 ## Honesty
 

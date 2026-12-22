@@ -9,13 +9,30 @@ Use a number, not your eye. Build a script that reads the board dump (+ DRC resu
 - **Gates:** DRC errors and unrouted connections. If either fails, cap the total at 60.
 - Bands: ≥ 90 ready to order · 80–89 minor fixes · 70–79 serious fixes · < 70 weak.
 - Every KPI stores: good, bad, weight, unit, source (standard / datasheet / human rule).
+- **No measurement = failed.** An empty list must never score as "no defects". Print how many objects each KPI looked at.
 
-## Groups (weights we used, sum 100)
+## Blind spots we paid for
+
+Our score stood at 85 of 100 while an outside review still found real faults. Test your own script against each line:
+
+| Blind spot | What it hid |
+|---|---|
+| poured copper loaded without net names | the narrowest place of a battery path |
+| only outer layers scanned for necks | the same path, on an inner layer |
+| empty result scored as the best value | a whole group with full marks |
+| the human's own copper exempt from **all** checks | a joint that held by 0.06 mm. Exempt it from look rules only |
+| sub-boards filtered out | everything on them |
+| fewer vias = more points | thermal and power vias became "defects" |
+| no row for sense nets | a shunt that was not Kelvin |
+
+To prove a new check, run it on an old state that has the fault and on the repaired one. It must fail the first and pass the second.
+
+## Groups (example weights)
 
 | Group | Weight | KPIs |
 |---|---|---|
 | A Manufacturability | 12 + 2 gates | DRC, unrouted, via annular ring, copper-to-edge, clearance margin to 0.2 mm, tracks < min width |
-| B Current capacity | 16 | neck width on full-current nets vs IPC, branch widths, GND return necks, local return via per high-current load |
+| B Current capacity | 16 | voltage drop and neck per power path, current per via, GND return necks. Give it as much weight as the look rows |
 | C Copper hygiene | 14 | dangling ends, one-sided vias, stray GND tracks, pour slivers, bulging end-caps, acute angles, power track over part bodies |
 | D EMC & return path | 21 | % of fast-signal length over GND, hot-loop area, decoupling distance, noisy↔sensitive adjacency, GND coverage, bus length skew |
 | E Mechanical | 10 | screw circles, mic/acoustic keep-outs, edge bands, parts off-board, locked parts unmoved |
