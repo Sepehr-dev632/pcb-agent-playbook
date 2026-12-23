@@ -33,3 +33,7 @@ Read this before your first write. Every line is a real incident from an agent w
 | 27 | Rule script reported 0, power FETs stood too close to their neighbours | FETs were missing in the IC list | the script flags every many-pad part that is not classified |
 | 28 | Power path reported at less than half its real resistance | measured to a sense pin on the same net | name the pin by function, not only by net |
 | 29 | Trial router called a fine-pitch IC unroutable | the part sat half a cell beside the grid | check grid alignment before changing the placement |
+| 30 | A long write stopped after 300 deletions | the editor joined lines by itself, planned ids were gone | delete in parts, read ids again after each part |
+| 31 | Four names on the bottom side printed backwards | mirrored by the editor and by our flag; the check looked only for overlap | compare letter shapes in the real Gerber |
+| 32 | Repair of small slits put two vias into a switching loop | only the slits were checked again | run all checks after every repair |
+| 33 | 3D export lost the body of one part without a message | nobody counted the bodies | compare the bodies with the parts list, fail if one is missing |

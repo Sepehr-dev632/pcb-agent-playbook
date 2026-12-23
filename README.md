@@ -26,9 +26,10 @@ For other agents: point them at `SKILL.md`, or paste `templates/AGENTS.md` into 
 | [`references/ground-method.md`](references/ground-method.md) | Three kinds of ground pads, pour last, whole plane |
 | [`references/routing-rules.md`](references/routing-rules.md) | Hard routing rules, each with a number and a check |
 | [`references/placement-first-method.md`](references/placement-first-method.md) | Placement as data, taste as code, trial routing on paper, one writer: before the first real track |
+| [`references/write-and-release-lessons.md`](references/write-and-release-lessons.md) | Named states, what the editor changes by itself, review of the fab package, via current, the tidy batch |
 | [`references/placement-rules.md`](references/placement-rules.md) | Blocks, decoupling, hot loops, assembly gaps, side heights |
 | [`references/kpi-scoring.md`](references/kpi-scoring.md) | 0–100 score with gates: the agent's objective function |
-| [`references/failure-log.md`](references/failure-log.md) | 29 real incidents, root cause, and the rule each produced |
+| [`references/failure-log.md`](references/failure-log.md) | 33 real incidents, root cause, and the rule each produced |
 | [`references/collaboration.md`](references/collaboration.md) | Roles, human edits as baseline, turning taste into numbers |
 | [`references/ideas.md`](references/ideas.md) | Moves that raised the score, and ideas to try next |
 | [`rules/`](rules/README.md) | 104 engineering thresholds (good/bad) with sources, JSON for scripts |
@@ -48,7 +49,7 @@ For other agents: point them at `SKILL.md`, or paste `templates/AGENTS.md` into 
 ## Honesty
 
 - From one project, December 2026; the board was still in layout when this was published.
-- The placement-first method is newer: placement is measured, routing times are not known yet.
+- The placement-first method is newer: one board, about nine hours from the approved placement to a fab package. Not ordered or built yet, and its layout score was not higher than that of our earlier layout.
 - Fab numbers are examples. Use your fab's.
 - Thresholds marked "estimate" in `rules/` are engineering judgment, not a standard.
 - No product data: no schematics, part lists or company information.

@@ -122,5 +122,7 @@ Prompt to copy: [`templates/placement-first.md`](../templates/placement-first.md
 ## What is measured and what is not
 
 - One board, one night (22 to 23 December 2026): placement versions 3, 4 and 5, each reviewed by a second agent, between 22:20 and 01:50, when the owner approved version 5. Versions 1 and 2, the offline model and the trial router were made earlier on 22 December.
-- Routing had only started when this was written. **We do not know yet whether the method saves time.** Routing times and the final score follow.
+- Routing followed on the same day: about nine hours from the approved placement (01:50) to a finished candidate package (10:50), reviews and a tidy batch included.
+- Parts still moved after routing had begun: 14 for a cable connector, a row of 3 away from a nut, and one by 0.1 mm. The first move came before the signal lines, which kept it cheap.
+- **This is no proof that the method is faster.** It is one board, we knew the circuit from the earlier layout, and we have no comparable time for that one. The final layout score was not higher either. What came after the placement: [write-and-release-lessons](write-and-release-lessons.md).
 - The paper router says "routable", not "well routed".
