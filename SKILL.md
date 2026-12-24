@@ -29,6 +29,7 @@ A higher rank always wins. A repair of rank 2 is right even when it lowers the s
 5. All other signals. → `references/routing-rules.md`
 6. Ground pour, then ground vias. → `references/ground-method.md`
 7. Teardrops and silkscreen last. One tidy batch, then all checks again; a second agent reviews the fab package from its files. → `references/write-and-release-lessons.md`
+8. Before the order: fill in the table of the pre-order review. → `references/pre-order-review.md`
 
 ## Every write batch
 

@@ -27,6 +27,7 @@ For other agents: point them at `SKILL.md`, or paste `templates/AGENTS.md` into 
 | [`references/routing-rules.md`](references/routing-rules.md) | Hard routing rules, each with a number and a check |
 | [`references/placement-first-method.md`](references/placement-first-method.md) | Placement as data, taste as code, trial routing on paper, one writer: before the first real track |
 | [`references/write-and-release-lessons.md`](references/write-and-release-lessons.md) | Named states, what the editor changes by itself, review of the fab package, via current, the tidy batch |
+| [`references/pre-order-review.md`](references/pre-order-review.md) | Checklist before the order: each point with how to check it, and a table to fill in |
 | [`references/placement-rules.md`](references/placement-rules.md) | Blocks, decoupling, hot loops, assembly gaps, side heights |
 | [`references/kpi-scoring.md`](references/kpi-scoring.md) | 0–100 score with gates: the agent's objective function |
 | [`references/failure-log.md`](references/failure-log.md) | 33 real incidents, root cause, and the rule each produced |
